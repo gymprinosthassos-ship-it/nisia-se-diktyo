@@ -17,6 +17,10 @@ export interface TranslationDictionary {
   navTimelineDesc: string;
   navMap: string;
   navMapDesc: string;
+  navSources: string;
+  navSourcesDesc: string;
+  navActions: string;
+  navActionsDesc: string;
   navTeams: string;
   navTeamsDesc: string;
   navTeachers: string;
@@ -110,15 +114,19 @@ export const translations: Record<Language, TranslationDictionary> = {
     chaniaSchoolBadge: '3ο Γενικό Λύκειο Χανίων',
     helpButton: 'Βοήθεια',
 
-    navIdentity: 'Ταυτότητα Έργου',
+    navIdentity: 'Ταυτότητα',
     navIdentityDesc: 'Σκοπός, σχολεία & ομάδες',
     navTimeline: 'Χρονολόγιο',
     navTimelineDesc: 'Διαδραστικό ιστορικό χρονολόγιο',
-    navMap: 'Χάρτης Δικτύου',
+    navMap: 'Χάρτης',
     navMapDesc: 'Ναυτικοί & εμπορικοί δρόμοι',
-    navTeams: 'Υποβολή Ομάδων',
+    navSources: 'Πηγές',
+    navSourcesDesc: 'Ψηφιακό αποθετήριο τεκμηρίων',
+    navActions: 'Δράσεις',
+    navActionsDesc: 'Ημερολόγιο δράσεων των ομάδων',
+    navTeams: 'Ομάδες',
     navTeamsDesc: 'Καταχώριση αρχειακών τεκμηρίων',
-    navTeachers: 'Εκπαιδευτικοί',
+    navTeachers: 'Καθηγητές',
     navTeachersDesc: 'Επιμέλεια & αξιολόγηση',
 
     identityBadge: 'ΤΑΥΤΟΤΗΤΑ & ΣΚΟΠΟΣ ΕΡΓΑΣΤΗΡΙΟΥ',
@@ -201,22 +209,26 @@ export const translations: Record<Language, TranslationDictionary> = {
     chaniaSchoolBadge: '3rd Senior High School of Chania, Crete',
     helpButton: 'User Guide',
 
-    navIdentity: 'Project Identity',
+    navIdentity: 'Identity',
     navIdentityDesc: 'Scope, partner schools & student wings',
-    navTimeline: 'Historical Timeline',
+    navTimeline: 'Timeline',
     navTimelineDesc: 'Interactive 19th-century timeline',
-    navMap: 'Heritage Map',
+    navMap: 'Map',
     navMapDesc: 'Maritime routes & cultural landmarks',
-    navTeams: 'Student Teams',
+    navSources: 'Sources',
+    navSourcesDesc: 'Digital archival repository',
+    navActions: 'Actions',
+    navActionsDesc: 'Chronicle of student team activities',
+    navTeams: 'Teams',
     navTeamsDesc: 'Archival records & research submissions',
-    navTeachers: 'Educators Hub',
+    navTeachers: 'Educators',
     navTeachersDesc: 'Curatorship, feedback & moderation',
 
     identityBadge: 'PROJECT IDENTITY & ACADEMIC SCOPE',
     identityMainTitle: 'Thassos & Crete: Two Islands, One Shared Historical Thread',
     identitySubTitle: 'A cross-school digital humanities partnership investigating local history and archival heritage in the 19th-century Mediterranean.',
     schoolPrinosTitle: 'Junior High School of Prinos, Thassos',
-    schoolPrinosRegion: 'NORTH AEGEAN • THASOS ISLAND',
+    schoolPrinosRegion: 'NORTH AEGEAN • THASSOS ISLAND',
     schoolChaniaTitle: '3rd Senior High School of Chania',
     schoolChaniaRegion: 'SOUTH MEDITERRANEAN • CRETE ISLAND',
     teacherCoordination: 'Teacher Coordination Team:',

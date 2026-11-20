@@ -63,3 +63,35 @@ export type TeamSession = {
   school_name: string;
   school_id: string;
 };
+
+export type RepositorySourceType = 'document' | 'photograph' | 'monument' | 'oral_history' | 'video';
+
+export interface RepositorySource {
+  id: string;
+  title: string;
+  source_type: RepositorySourceType;
+  date_display: string;
+  year_sort: number;
+  island: 'thasos' | 'chania' | 'both';
+  team_name: string;
+  origin_holder: string;
+  description: string;
+  media_url?: string | null;
+  drive_link?: string | null;
+  created_at: string;
+}
+
+export type ActionCategory = 'field_visit' | 'interview' | 'teleconference' | 'workshop' | 'event';
+
+export interface ProjectAction {
+  id: string;
+  title: string;
+  action_date: string;
+  category: ActionCategory;
+  island: 'thasos' | 'chania' | 'both';
+  team_name: string;
+  description: string;
+  media_url?: string | null;
+  album_link?: string | null;
+  created_at: string;
+}

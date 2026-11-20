@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react';
 import { ProjectIdentityView } from './components/ProjectIdentityView';
 import { TimelineView } from './components/TimelineView';
 import { InteractiveMap } from './components/InteractiveMap';
+import { SourcesRepositoryView } from './components/SourcesRepositoryView';
+import { ProjectActionsView } from './components/ProjectActionsView';
 import { TeamPortal } from './components/TeamPortal';
 import { TeacherDashboard } from './components/TeacherDashboard';
 import { UserGuideModal } from './components/UserGuideModal';
@@ -19,6 +21,8 @@ import {
   ShieldCheck, 
 Anchor, 
   Map as MapIcon, 
+  Archive,
+  CalendarDays,
   Menu,
   X,
   ChevronUp,
@@ -47,7 +51,7 @@ export function App() {
 
   const t = translations[language];
 
-  const [currentTab, setCurrentTab] = useState<'identity' | 'timeline' | 'map' | 'teams' | 'teachers'>('identity');
+  const [currentTab, setCurrentTab] = useState<'identity' | 'timeline' | 'map' | 'sources' | 'actions' | 'teams' | 'teachers'>('identity');
   const [entries, setEntries] = useState<HistoricalEntry[]>(mockEntries);
   const [schools, setSchools] = useState<School[]>(mockSchools);
   const [teams, setTeams] = useState<Team[]>(mockTeams);
@@ -251,6 +255,8 @@ export function App() {
     { id: 'identity' as const, label: t.navIdentity, icon: Home, desc: t.navIdentityDesc },
     { id: 'timeline' as const, label: t.navTimeline, icon: BookOpen, desc: t.navTimelineDesc },
     { id: 'map' as const, label: t.navMap, icon: MapIcon, desc: t.navMapDesc },
+    { id: 'sources' as const, label: t.navSources, icon: Archive, desc: t.navSourcesDesc },
+    { id: 'actions' as const, label: t.navActions, icon: CalendarDays, desc: t.navActionsDesc },
     { id: 'teams' as const, label: t.navTeams, icon: Users, desc: t.navTeamsDesc },
     { id: 'teachers' as const, label: t.navTeachers, icon: ShieldCheck, desc: t.navTeachersDesc },
   ];
@@ -259,16 +265,16 @@ export function App() {
     <div className="min-h-screen bg-[#f0f6fa] flex flex-col selection:bg-amber-500 selection:text-slate-900">
       {/* Top Navbar */}
       <header className="no-print sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-white shadow-lg">
-        <div className="max-w-6xl mx-auto px-4 h-16 sm:h-20 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 h-16 sm:h-20 flex items-center justify-between gap-2 xl:gap-4">
           {/* Logo & Τίτλος */}
           <div 
             onClick={() => {
               setCurrentTab('identity');
               setIsMobileMenuOpen(false);
             }}
-            className="flex items-center gap-3 cursor-pointer group shrink-0"
+            className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group shrink-0"
           >
-            <div className="relative shrink-0 w-11 h-11 sm:w-12 sm:h-12">
+            <div className="relative shrink-0 w-10 h-10 sm:w-12 sm:h-12">
               <img 
                 src="/logo.jpg" 
                 alt="Διασχολικό Εργαστήριο Ψηφιακής Τοπικής Ιστορίας" 
@@ -287,7 +293,7 @@ export function App() {
           </div>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1.5 lg:gap-2">
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentTab === item.id;
@@ -295,16 +301,16 @@ export function App() {
                 <button
                   key={item.id}
                   onClick={() => setCurrentTab(item.id)}
-                  className={`relative px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-2 ${
+                  className={`relative px-2.5 py-2 xl:px-3 xl:py-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap ${
                     isActive
                       ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/20'
                       : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-slate-950' : 'text-slate-400'}`} />
+                  <Icon className={`w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0 ${isActive ? 'text-slate-950' : 'text-slate-400'}`} />
                   <span>{item.label}</span>
                   {isActive && (
-                    <span className="absolute -bottom-1 left-3 right-3 h-0.5 bg-amber-300 rounded-full"></span>
+                    <span className="absolute -bottom-1 left-2.5 right-2.5 h-0.5 bg-amber-300 rounded-full"></span>
                   )}
                 </button>
               );
@@ -364,7 +370,7 @@ export function App() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="lg:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
             aria-label="Μενού πλοήγησης"
           >
             {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -373,7 +379,7 @@ export function App() {
 
         {/* Mobile Navigation Drawer */}
         {isMobileMenuOpen && (
-          <div className="md:hidden bg-slate-900 border-b border-slate-800 px-4 pt-2 pb-6 space-y-2 animate-fadeIn">
+          <div className="lg:hidden bg-slate-900 border-b border-slate-800 px-4 pt-2 pb-6 space-y-2 animate-fadeIn">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentTab === item.id;
@@ -515,6 +521,8 @@ export function App() {
         )}
         {currentTab === 'timeline' && <TimelineView language={language} entries={entries.filter(e => e.status === 'approved')} />}
         {currentTab === 'map' && <InteractiveMap language={language} entries={entries.filter(e => e.status === 'approved')} />}
+        {currentTab === 'sources' && <SourcesRepositoryView language={language} />}
+        {currentTab === 'actions' && <ProjectActionsView language={language} />}
         {currentTab === 'teams' && (
           <TeamPortal 
             schools={schools} 

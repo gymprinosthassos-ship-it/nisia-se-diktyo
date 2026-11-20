@@ -62,7 +62,43 @@ export const SmartVideoEmbed: React.FC<SmartVideoEmbedProps> = ({ url, title }) 
     );
   }
 
-  // 3. Fallback: Απλός Εξωτερικός Σύνδεσμος
+  // 3. Google Drive (Βίντεο, PDF ή Έγγραφο με ενσωματωμένη προεπισκόπηση)
+  const driveRegex = /drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/i;
+  const driveMatch = trimmedUrl.match(driveRegex);
+
+  if (driveMatch && driveMatch[1]) {
+    const fileId = driveMatch[1];
+    return (
+      <div className="my-3 overflow-hidden rounded-xl border border-amber-200 bg-slate-900 shadow">
+        <div className="bg-slate-800 text-amber-200 px-3 py-1.5 text-xs font-medium flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <Video className="w-3.5 h-3.5 text-amber-400" />
+            <span>Προβολή από Google Drive</span>
+          </div>
+          <a
+            href={trimmedUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-amber-300 hover:text-white flex items-center gap-1 text-[11px] underline"
+          >
+            <span>Άνοιγμα σε νέο παράθυρο</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+        <div className="relative aspect-video w-full">
+          <iframe
+            src={`https://drive.google.com/file/d/${fileId}/preview`}
+            title={title || 'Google Drive Preview'}
+            className="absolute inset-0 w-full h-full border-0"
+            allow="autoplay; fullscreen"
+            allowFullScreen
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // 4. Fallback: Απλός Εξωτερικός Σύνδεσμος
   return (
     <div className="my-2 p-3 bg-slate-100 rounded-lg border border-slate-200 text-xs flex items-center justify-between">
       <span className="font-medium text-slate-700 truncate max-w-xs">{title || 'Εξωτερική πηγή'}:</span>
