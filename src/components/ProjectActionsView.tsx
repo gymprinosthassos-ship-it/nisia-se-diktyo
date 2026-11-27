@@ -18,7 +18,9 @@ import {
   CheckCircle2,
   ArrowUpDown,
   Anchor,
-  Handshake
+  Handshake,
+  Edit3,
+  FileText
 } from 'lucide-react';
 import { ChaniaLighthouseIcon } from './ChaniaLighthouseIcon';
 import { SmartVideoEmbed } from './SmartVideoEmbed';
@@ -124,6 +126,11 @@ function isImageDataOrUrl(url?: string | null): boolean {
   return /\.(jpg|jpeg|png|webp|gif|svg)(\?.*)?$/i.test(url) || url.includes('unsplash.com');
 }
 
+function isDocDataUrl(url?: string | null): boolean {
+  if (!url) return false;
+  return url.startsWith('data:application/') || url.startsWith('data:text/');
+}
+
 export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language = 'el' }) => {
   const isEn = language === 'en';
 
@@ -162,6 +169,7 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
   const [albumLink, setAlbumLink] = useState('');
   const [isCompressing, setIsCompressing] = useState(false);
   const [pinInput, setPinInput] = useState('');
+  const [editingAction, setEditingAction] = useState<ProjectAction | null>(null);
   const [formError, setFormError] = useState('');
 
   // Φόρτωση ζωντανών δεδομένων από Supabase (αν έχει δημιουργηθεί ο πίνακας)
@@ -206,35 +214,54 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
     setAlbumLink('');
     setPinInput('');
     setFormError('');
+    setEditingAction(null);
+  };
+
+  const handleStartEditAction = (act: ProjectAction) => {
+    setEditingAction(act);
+    setTitle(act.title);
+    setActionDate(act.action_date);
+    setCategory(act.category);
+    setIsland(act.island);
+    setTeamName(act.team_name);
+    setDescription(act.description);
+    setMediaUrl(act.media_url || '');
+    setAlbumLink(act.album_link || '');
+    setMediaMode(act.media_url ? 'upload' : act.album_link ? 'link' : 'upload');
+    setPinInput('');
+    setFormError('');
+    setIsAddModalOpen(true);
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setFormError(
-        isEn
-          ? 'Please select an image file (JPG, PNG). For videos, use the Link option.'
-          : 'Παρακαλώ επίλεξε αρχείο εικόνας (JPG, PNG). Για βίντεο, χρησιμοποίησε την επιλογή «Σύνδεσμος».'
-      );
-      return;
-    }
-
     setFormError('');
     setIsCompressing(true);
     try {
-      const compressed = await compressHistoricalImage(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === 'string') {
-          setMediaUrl(reader.result);
-        }
-        setIsCompressing(false);
-      };
-      reader.readAsDataURL(compressed);
+      if (file.type.startsWith('image/')) {
+        const compressed = await compressHistoricalImage(file);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (typeof reader.result === 'string') {
+            setMediaUrl(reader.result);
+          }
+          setIsCompressing(false);
+        };
+        reader.readAsDataURL(compressed);
+      } else {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (typeof reader.result === 'string') {
+            setMediaUrl(reader.result);
+          }
+          setIsCompressing(false);
+        };
+        reader.readAsDataURL(file);
+      }
     } catch {
-      setFormError(isEn ? 'Could not process image.' : 'Αδυναμία επεξεργασίας της εικόνας.');
+      setFormError(isEn ? 'Could not process file.' : 'Αδυναμία επεξεργασίας του αρχείου.');
       setIsCompressing(false);
     }
   };
@@ -257,6 +284,54 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
         isEn
           ? 'Invalid security PIN! Please enter the valid educator/team code.'
           : 'Λάθος κωδικός ασφαλείας! Παρακαλώ εισάγετε τον έγκυρο κωδικό.'
+      );
+      return;
+    }
+
+    if (editingAction) {
+      const updatedAction: ProjectAction = {
+        ...editingAction,
+        title: title.trim(),
+        action_date: actionDate.trim(),
+        category,
+        island,
+        team_name: teamName.trim() || (isEn ? 'All Research Teams' : 'Όλες οι Ομάδες'),
+        description: description.trim(),
+        media_url: mediaUrl.trim() || null,
+        album_link: albumLink.trim() || null,
+      };
+
+      const updated = actions.map(a => a.id === editingAction.id ? updatedAction : a);
+      setActions(updated);
+      if (activeAction?.id === editingAction.id) {
+        setActiveAction(updatedAction);
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // ignore quota
+      }
+
+      let syncedCloud = false;
+      if (isSupabaseConfigured()) {
+        try {
+          const { error } = await supabase.from('project_actions').update(updatedAction).eq('id', editingAction.id);
+          if (!error) syncedCloud = true;
+        } catch {
+          // ignore
+        }
+      }
+
+      setIsAddModalOpen(false);
+      resetForm();
+      showToast(
+        syncedCloud
+          ? isEn
+            ? 'Action updated & synced live!'
+            : 'Η δράση ενημερώθηκε ζωντανά στη βάση!'
+          : isEn
+          ? 'Action updated successfully!'
+          : 'Η δράση ενημερώθηκε με επιτυχία!'
       );
       return;
     }
@@ -616,9 +691,23 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
                         <Users className="w-3.5 h-3.5 text-slate-400" />
                         <span>{item.team_name}</span>
                       </div>
-                      <span className="text-[11px] font-bold text-amber-700 group-hover:underline">
-                        {isEn ? 'Read full report →' : 'Προβολή δράσης →'}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleStartEditAction(item);
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs flex items-center gap-1 transition shrink-0"
+                          title={isEn ? 'Edit Action' : 'Επεξεργασία'}
+                        >
+                          <Edit3 className="w-3.5 h-3.5 text-amber-700" />
+                          <span>{isEn ? 'Edit' : 'Επεξεργασία'}</span>
+                        </button>
+                        <span className="text-[11px] font-bold text-amber-700 group-hover:underline">
+                          {isEn ? 'Read full report →' : 'Προβολή δράσης →'}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -685,6 +774,26 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
                         className="w-full max-h-[460px] object-contain mx-auto"
                       />
                     </div>
+                  ) : isDocDataUrl(activeAction.media_url) ? (
+                    <div className="rounded-2xl p-6 bg-slate-50 border border-slate-200 flex flex-col items-center justify-center gap-3 text-center">
+                      <FileText className="w-12 h-12 text-amber-600" />
+                      <div>
+                        <p className="text-sm font-bold text-slate-800">
+                          {isEn ? 'Attached Document / Text File' : 'Επισυναπτόμενο Έγγραφο / Αρχείο Κειμένου'}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {isEn ? 'Click below to view or download' : 'Κάντε κλικ παρακάτω για προβολή ή αποθήκευση'}
+                        </p>
+                      </div>
+                      <a
+                        href={activeAction.media_url}
+                        download="action_document"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        <span>{isEn ? 'Open / Download File' : 'Άνοιγμα / Λήψη Αρχείου'}</span>
+                      </a>
+                    </div>
                   ) : (
                     <SmartVideoEmbed url={activeAction.media_url} title={activeAction.title} />
                   )}
@@ -724,14 +833,27 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
               </div>
 
               {/* Footer */}
-              <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
-                <button
-                  onClick={() => handleDeleteAction(activeAction)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-bold transition"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  <span>{isEn ? 'Delete Action' : 'Διαγραφή Δράσης'}</span>
-                </button>
+              <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      const toEdit = activeAction;
+                      setActiveAction(null);
+                      handleStartEditAction(toEdit);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                    <span>{isEn ? 'Edit Action' : 'Επεξεργασία Δράσης'}</span>
+                  </button>
+                  <button
+                    onClick={() => handleDeleteAction(activeAction)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-bold transition"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    <span>{isEn ? 'Delete Action' : 'Διαγραφή Δράσης'}</span>
+                  </button>
+                </div>
                 <button
                   onClick={() => setActiveAction(null)}
                   className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
@@ -757,10 +879,14 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
                 </div>
                 <div>
                   <h3 className="text-lg font-serif font-bold">
-                    {isEn ? 'Record New Team Action' : 'Προσθήκη Νέας Δράσης'}
+                    {editingAction
+                      ? (isEn ? 'Edit Project Action' : 'Επεξεργασία Δράσης')
+                      : (isEn ? 'Record New Team Action' : 'Προσθήκη Νέας Δράσης')}
                   </h3>
                   <p className="text-[11px] text-slate-400">
-                    {isEn ? 'Add a visit, interview, workshop, teleconference, or event' : 'Καταχωρίστε επίσκεψη, συνέντευξη, εργαστήριο, τηλεδιάσκεψη ή εκδήλωση'}
+                    {editingAction
+                      ? (isEn ? 'Modify action details, replace file or text' : 'Επεξεργαστείτε τα στοιχεία της δράσης, διορθώστε το κείμενο ή αλλάξτε αρχείο')
+                      : (isEn ? 'Add a visit, interview, workshop, teleconference, or event' : 'Καταχωρίστε επίσκεψη, συνέντευξη, εργαστήριο, τηλεδιάσκεψη ή εκδήλωση')}
                   </p>
                 </div>
               </div>
@@ -892,26 +1018,40 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
                   <div className="space-y-2">
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/*,.pdf,.doc,.docx,.txt,.odt"
                       onChange={handleFileUpload}
                       className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200 cursor-pointer"
                     />
                     {isCompressing && (
                       <p className="text-xs text-amber-700 font-bold animate-pulse">
-                        {isEn ? 'Optimizing photo...' : 'Γίνεται βελτιστοποίηση της φωτογραφίας...'}
+                        {isEn ? 'Processing file...' : 'Γίνεται επεξεργασία του αρχείου...'}
                       </p>
                     )}
-                    {mediaUrl && mediaUrl.startsWith('data:image/') && (
-                      <div className="mt-2 relative inline-block">
-                        <img src={mediaUrl} alt="Preview" className="h-24 rounded-xl border border-slate-300 object-cover" />
-                        <button
-                          type="button"
-                          onClick={() => setMediaUrl('')}
-                          className="absolute -top-2 -right-2 p-1 rounded-full bg-rose-600 text-white shadow"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
+                    {mediaUrl && (
+                      mediaUrl.startsWith('data:image/') ? (
+                        <div className="mt-2 relative inline-block">
+                          <img src={mediaUrl} alt="Preview" className="h-24 rounded-xl border border-slate-300 object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setMediaUrl('')}
+                            className="absolute -top-2 -right-2 p-1 rounded-full bg-rose-600 text-white shadow"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ) : mediaUrl.startsWith('data:') ? (
+                        <div className="mt-2 relative inline-flex items-center gap-2 px-3 py-2 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-950 font-bold">
+                          <FileText className="w-4 h-4 text-amber-700" />
+                          <span>{isEn ? 'File attached' : 'Επισυναπτόμενο αρχείο'}</span>
+                          <button
+                            type="button"
+                            onClick={() => setMediaUrl('')}
+                            className="p-1 rounded-full bg-rose-600 text-white shadow hover:bg-rose-700 ml-2"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ) : null
                     )}
                   </div>
                 ) : (
@@ -991,7 +1131,9 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
                   type="submit"
                   className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-black text-xs sm:text-sm shadow-md transition cursor-pointer"
                 >
-                  {isEn ? 'Save Action' : 'Αποθήκευση Δράσης'}
+                  {editingAction
+                    ? (isEn ? 'Save Changes' : 'Αποθήκευση Αλλαγών')
+                    : (isEn ? 'Save Action' : 'Αποθήκευση Δράσης')}
                 </button>
               </div>
             </form>

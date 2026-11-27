@@ -21,7 +21,8 @@ import {
   CheckCircle2,
   ArrowUpDown,
   FolderOpen,
-  Anchor
+  Anchor,
+  Edit3
 } from 'lucide-react';
 import { ChaniaLighthouseIcon } from './ChaniaLighthouseIcon';
 import { SmartVideoEmbed } from './SmartVideoEmbed';
@@ -104,6 +105,11 @@ function isImageDataOrUrl(url?: string | null): boolean {
   return /\.(jpg|jpeg|png|webp|gif|svg)(\?.*)?$/i.test(url) || url.includes('unsplash.com');
 }
 
+function isDocDataUrl(url?: string | null): boolean {
+  if (!url) return false;
+  return url.startsWith('data:application/') || url.startsWith('data:text/');
+}
+
 export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ language = 'el' }) => {
   const isEn = language === 'en';
 
@@ -142,6 +148,7 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
   const [driveLink, setDriveLink] = useState('');
   const [isCompressing, setIsCompressing] = useState(false);
   const [pinInput, setPinInput] = useState('');
+  const [editingSource, setEditingSource] = useState<RepositorySource | null>(null);
   const [formError, setFormError] = useState('');
 
   // Φόρτωση ζωντανών δεδομένων από Supabase (αν έχει δημιουργηθεί ο πίνακας)
@@ -187,35 +194,55 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
     setDriveLink('');
     setPinInput('');
     setFormError('');
+    setEditingSource(null);
+  };
+
+  const handleStartEditSource = (src: RepositorySource) => {
+    setEditingSource(src);
+    setTitle(src.title);
+    setSourceType(src.source_type);
+    setDateDisplay(src.date_display);
+    setIsland(src.island);
+    setTeamName(src.team_name);
+    setOriginHolder(src.origin_holder);
+    setDescription(src.description);
+    setMediaUrl(src.media_url || '');
+    setDriveLink(src.drive_link || '');
+    setMediaMode(src.media_url ? 'upload' : src.drive_link ? 'link' : 'upload');
+    setPinInput('');
+    setFormError('');
+    setIsAddModalOpen(true);
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setFormError(
-        isEn
-          ? 'Please select an image file (JPG, PNG, WebP). For PDFs or videos, use the Link option.'
-          : 'Παρακαλώ επίλεξε αρχείο εικόνας (JPG, PNG). Για PDF ή βίντεο, χρησιμοποίησε την επιλογή «Σύνδεσμος».'
-      );
-      return;
-    }
-
     setFormError('');
     setIsCompressing(true);
     try {
-      const compressed = await compressHistoricalImage(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === 'string') {
-          setMediaUrl(reader.result);
-        }
-        setIsCompressing(false);
-      };
-      reader.readAsDataURL(compressed);
+      if (file.type.startsWith('image/')) {
+        const compressed = await compressHistoricalImage(file);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (typeof reader.result === 'string') {
+            setMediaUrl(reader.result);
+          }
+          setIsCompressing(false);
+        };
+        reader.readAsDataURL(compressed);
+      } else {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (typeof reader.result === 'string') {
+            setMediaUrl(reader.result);
+          }
+          setIsCompressing(false);
+        };
+        reader.readAsDataURL(file);
+      }
     } catch {
-      setFormError(isEn ? 'Could not process image.' : 'Αδυναμία επεξεργασίας της εικόνας.');
+      setFormError(isEn ? 'Could not process file.' : 'Αδυναμία επεξεργασίας του αρχείου.');
       setIsCompressing(false);
     }
   };
@@ -238,6 +265,56 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
         isEn
           ? 'Invalid security PIN! Please enter the valid educator/team code.'
           : 'Λάθος κωδικός ασφαλείας! Παρακαλώ εισάγετε τον έγκυρο κωδικό.'
+      );
+      return;
+    }
+
+    if (editingSource) {
+      const updatedSource: RepositorySource = {
+        ...editingSource,
+        title: title.trim(),
+        source_type: sourceType,
+        date_display: dateDisplay.trim(),
+        year_sort: extractYearFromDate(dateDisplay.trim()),
+        island,
+        team_name: teamName.trim() || (isEn ? 'Research Team' : 'Ερευνητική Ομάδα'),
+        origin_holder: originHolder.trim() || (isEn ? 'School Archive' : 'Σχολικό Αρχείο'),
+        description: description.trim(),
+        media_url: mediaUrl.trim() || null,
+        drive_link: driveLink.trim() || null,
+      };
+
+      const updated = sources.map(s => s.id === editingSource.id ? updatedSource : s);
+      setSources(updated);
+      if (activeSource?.id === editingSource.id) {
+        setActiveSource(updatedSource);
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // ignore quota
+      }
+
+      let syncedCloud = false;
+      if (isSupabaseConfigured()) {
+        try {
+          const { error } = await supabase.from('repository_sources').update(updatedSource).eq('id', editingSource.id);
+          if (!error) syncedCloud = true;
+        } catch {
+          // ignore
+        }
+      }
+
+      setIsAddModalOpen(false);
+      resetForm();
+      showToast(
+        syncedCloud
+          ? isEn
+            ? 'Source updated & synced live!'
+            : 'Η πηγή ενημερώθηκε ζωντανά στη βάση!'
+          : isEn
+          ? 'Source updated successfully!'
+          : 'Η πηγή ενημερώθηκε με επιτυχία!'
       );
       return;
     }
@@ -594,15 +671,29 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 space-y-1.5 text-[11px] text-slate-500">
-                    <div className="flex items-center gap-1.5 truncate">
-                      <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate font-medium text-slate-700">{item.origin_holder}</span>
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <div className="space-y-1.5 truncate">
+                      <div className="flex items-center gap-1.5 truncate">
+                        <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span className="truncate font-medium text-slate-700">{item.origin_holder}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 truncate">
+                        <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span className="truncate">{item.team_name}</span>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1.5 truncate">
-                      <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate">{item.team_name}</span>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleStartEditSource(item);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs flex items-center gap-1 transition shrink-0"
+                      title={isEn ? 'Edit Source' : 'Επεξεργασία'}
+                    >
+                      <Edit3 className="w-3.5 h-3.5 text-amber-700" />
+                      <span>{isEn ? 'Edit' : 'Επεξεργασία'}</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -659,6 +750,26 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
                         className="w-full max-h-[460px] object-contain mx-auto"
                       />
                     </div>
+                  ) : isDocDataUrl(activeSource.media_url) ? (
+                    <div className="rounded-2xl p-6 bg-slate-50 border border-slate-200 flex flex-col items-center justify-center gap-3 text-center">
+                      <FileText className="w-12 h-12 text-amber-600" />
+                      <div>
+                        <p className="text-sm font-bold text-slate-800">
+                          {isEn ? 'Attached Document / Text File' : 'Επισυναπτόμενο Έγγραφο / Αρχείο Κειμένου'}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {isEn ? 'Click below to view or download' : 'Κάντε κλικ παρακάτω για προβολή ή αποθήκευση'}
+                        </p>
+                      </div>
+                      <a
+                        href={activeSource.media_url}
+                        download="source_document"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        <span>{isEn ? 'Open / Download File' : 'Άνοιγμα / Λήψη Αρχείου'}</span>
+                      </a>
+                    </div>
                   ) : (
                     <SmartVideoEmbed url={activeSource.media_url} title={activeSource.title} />
                   )}
@@ -707,14 +818,27 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
               </div>
 
               {/* Footer Actions */}
-              <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
-                <button
-                  onClick={() => handleDeleteSource(activeSource)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-bold transition"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  <span>{isEn ? 'Delete Source' : 'Διαγραφή Πηγής'}</span>
-                </button>
+              <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      const toEdit = activeSource;
+                      setActiveSource(null);
+                      handleStartEditSource(toEdit);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                    <span>{isEn ? 'Edit Source' : 'Επεξεργασία Πηγής'}</span>
+                  </button>
+                  <button
+                    onClick={() => handleDeleteSource(activeSource)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-bold transition"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    <span>{isEn ? 'Delete Source' : 'Διαγραφή Πηγής'}</span>
+                  </button>
+                </div>
                 <button
                   onClick={() => setActiveSource(null)}
                   className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
@@ -740,10 +864,14 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
                 </div>
                 <div>
                   <h3 className="text-lg font-serif font-bold">
-                    {isEn ? 'Add New Primary Source' : 'Προσθήκη Νέας Πηγής'}
+                    {editingSource 
+                      ? (isEn ? 'Edit Primary Source' : 'Επεξεργασία Πηγής')
+                      : (isEn ? 'Add New Primary Source' : 'Προσθήκη Νέας Πηγής')}
                   </h3>
                   <p className="text-[11px] text-slate-400">
-                    {isEn ? 'Upload a document, photo, oral testimony, or video link' : 'Καταχωρίστε έγγραφο, φωτογραφία, μαρτυρία ή σύνδεσμο βίντεο'}
+                    {editingSource
+                      ? (isEn ? 'Modify source details, replace file or text' : 'Επεξεργαστείτε τα στοιχεία, αντικαταστήστε το αρχείο ή διορθώστε το κείμενο')
+                      : (isEn ? 'Upload a document, photo, oral testimony, or video link' : 'Καταχωρίστε έγγραφο, φωτογραφία, μαρτυρία ή σύνδεσμο βίντεο')}
                   </p>
                 </div>
               </div>
@@ -890,26 +1018,40 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
                   <div className="space-y-2">
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/*,.pdf,.doc,.docx,.txt,.odt"
                       onChange={handleFileUpload}
                       className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200 cursor-pointer"
                     />
                     {isCompressing && (
                       <p className="text-xs text-amber-700 font-bold animate-pulse">
-                        {isEn ? 'Optimizing image...' : 'Γίνεται βελτιστοποίηση της εικόνας...'}
+                        {isEn ? 'Processing file...' : 'Γίνεται επεξεργασία του αρχείου...'}
                       </p>
                     )}
-                    {mediaUrl && mediaUrl.startsWith('data:image/') && (
-                      <div className="mt-2 relative inline-block">
-                        <img src={mediaUrl} alt="Preview" className="h-24 rounded-xl border border-slate-300 object-cover" />
-                        <button
-                          type="button"
-                          onClick={() => setMediaUrl('')}
-                          className="absolute -top-2 -right-2 p-1 rounded-full bg-rose-600 text-white shadow"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
+                    {mediaUrl && (
+                      mediaUrl.startsWith('data:image/') ? (
+                        <div className="mt-2 relative inline-block">
+                          <img src={mediaUrl} alt="Preview" className="h-24 rounded-xl border border-slate-300 object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setMediaUrl('')}
+                            className="absolute -top-2 -right-2 p-1 rounded-full bg-rose-600 text-white shadow"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ) : mediaUrl.startsWith('data:') ? (
+                        <div className="mt-2 relative inline-flex items-center gap-2 px-3 py-2 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-950 font-bold">
+                          <FileText className="w-4 h-4 text-amber-700" />
+                          <span>{isEn ? 'File attached' : 'Επισυναπτόμενο αρχείο'}</span>
+                          <button
+                            type="button"
+                            onClick={() => setMediaUrl('')}
+                            className="p-1 rounded-full bg-rose-600 text-white shadow hover:bg-rose-700 ml-2"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ) : null
                     )}
                   </div>
                 ) : (
@@ -994,7 +1136,9 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
                   type="submit"
                   className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-md transition cursor-pointer"
                 >
-                  {isEn ? 'Save Source' : 'Αποθήκευση Πηγής'}
+                  {editingSource
+                    ? (isEn ? 'Save Changes' : 'Αποθήκευση Αλλαγών')
+                    : (isEn ? 'Save Source' : 'Αποθήκευση Πηγής')}
                 </button>
               </div>
             </form>
