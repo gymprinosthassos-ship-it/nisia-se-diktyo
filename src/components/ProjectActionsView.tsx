@@ -131,6 +131,16 @@ function isDocDataUrl(url?: string | null): boolean {
   return url.startsWith('data:application/') || url.startsWith('data:text/');
 }
 
+function getDocDownloadName(title: string, dataUrl: string): string {
+  const safeBase = title.trim().replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 50) || 'action_document';
+  if (dataUrl.startsWith('data:application/pdf')) return `${safeBase}.pdf`;
+  if (dataUrl.startsWith('data:text/plain')) return `${safeBase}.txt`;
+  if (dataUrl.includes('wordprocessingml')) return `${safeBase}.docx`;
+  if (dataUrl.startsWith('data:application/msword')) return `${safeBase}.doc`;
+  if (dataUrl.includes('opendocument.text')) return `${safeBase}.odt`;
+  return safeBase;
+}
+
 export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language = 'el' }) => {
   const isEn = language === 'en';
 
@@ -227,7 +237,8 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
     setDescription(act.description);
     setMediaUrl(act.media_url || '');
     setAlbumLink(act.album_link || '');
-    setMediaMode(act.media_url ? 'upload' : act.album_link ? 'link' : 'upload');
+    const isExternalLink = Boolean(act.media_url && !act.media_url.startsWith('data:'));
+    setMediaMode(isExternalLink ? 'link' : 'upload');
     setPinInput('');
     setFormError('');
     setIsAddModalOpen(true);
@@ -315,7 +326,8 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
       let syncedCloud = false;
       if (isSupabaseConfigured()) {
         try {
-          const { error } = await supabase.from('project_actions').update(updatedAction).eq('id', editingAction.id);
+          const { id: _id, created_at: _createdAt, ...updatePayload } = updatedAction;
+          const { error } = await supabase.from('project_actions').update(updatePayload).eq('id', editingAction.id);
           if (!error) syncedCloud = true;
         } catch {
           // ignore
@@ -787,7 +799,7 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
                       </div>
                       <a
                         href={activeAction.media_url}
-                        download="action_document"
+                        download={getDocDownloadName(activeAction.title, activeAction.media_url)}
                         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm"
                       >
                         <ExternalLink className="w-4 h-4" />
@@ -891,7 +903,10 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
                 </div>
               </div>
               <button
-                onClick={() => setIsAddModalOpen(false)}
+                onClick={() => {
+                  setIsAddModalOpen(false);
+                  resetForm();
+                }}
                 className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
               >
                 <X className="w-5 h-5" />
@@ -988,7 +1003,7 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="text-xs font-bold text-slate-800">
-                    {isEn ? 'Attach Photo or Video from the Action' : 'Επισύναψη Φωτογραφίας ή Βίντεο Δράσης'}
+                    {isEn ? 'Attach Photo, File, or Video from the Action' : 'Επισύναψη Φωτογραφίας, Αρχείου ή Βίντεο Δράσης'}
                   </span>
                   <div className="flex items-center bg-white border border-slate-200 rounded-xl p-0.5 text-xs font-bold">
                     <button
@@ -999,7 +1014,7 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
                       }`}
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      <span>{isEn ? 'Upload Photo' : 'Ανέβασμα Φωτό'}</span>
+                      <span>{isEn ? 'Upload File' : 'Ανέβασμα Αρχείου'}</span>
                     </button>
                     <button
                       type="button"
@@ -1105,7 +1120,9 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
                 <div className="flex items-center gap-2 text-amber-950">
                   <Lock className="w-4 h-4 text-amber-700 shrink-0" />
                   <span className="text-xs font-bold">
-                    {isEn ? 'Security PIN (for Educator / Team Approval):' : 'Κωδικός Ασφαλείας (για καταχώριση):'}
+                    {editingAction
+                      ? (isEn ? 'Security PIN (to save changes):' : 'Κωδικός Ασφαλείας (για αποθήκευση αλλαγών):')
+                      : (isEn ? 'Security PIN (for Educator / Team Approval):' : 'Κωδικός Ασφαλείας (για καταχώριση):')}
                   </span>
                 </div>
                 <input
@@ -1122,7 +1139,10 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
               <div className="flex items-center justify-end gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => setIsAddModalOpen(false)}
+                  onClick={() => {
+                    setIsAddModalOpen(false);
+                    resetForm();
+                  }}
                   className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition"
                 >
                   {isEn ? 'Cancel' : 'Ακύρωση'}
