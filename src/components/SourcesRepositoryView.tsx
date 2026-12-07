@@ -22,11 +22,24 @@ import {
   ArrowUpDown,
   FolderOpen,
   Anchor,
-  Edit3
+  Edit3,
+  Paperclip,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { ChaniaLighthouseIcon } from './ChaniaLighthouseIcon';
 import { SmartVideoEmbed } from './SmartVideoEmbed';
 import { compressHistoricalImage } from '../utils/imageCompressor';
+import {
+  type MediaAttachmentItem,
+  MAX_DOCUMENT_SIZE_BYTES,
+  isImageDataOrUrl,
+  isDocDataUrl,
+  getDocDownloadName,
+  parseMediaItems,
+  serializeMediaItems,
+  readFileAsDataUrl,
+} from '../utils/mediaAttachments';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import type { RepositorySource, RepositorySourceType } from '../types/database.types';
 import type { Language } from '../data/translations';
@@ -88,38 +101,6 @@ function extractYearFromDate(dateStr: string): number {
   return 1850; // default 19th c. fallback for sorting
 }
 
-function isEmbeddableVideoOrDrive(url?: string | null): boolean {
-  if (!url) return false;
-  return (
-    url.includes('youtube.com') ||
-    url.includes('youtu.be') ||
-    url.includes('video.sch.gr') ||
-    url.includes('drive.google.com')
-  );
-}
-
-function isImageDataOrUrl(url?: string | null): boolean {
-  if (!url) return false;
-  if (url.startsWith('data:image/')) return true;
-  if (isEmbeddableVideoOrDrive(url)) return false;
-  return /\.(jpg|jpeg|png|webp|gif|svg)(\?.*)?$/i.test(url) || url.includes('unsplash.com');
-}
-
-function isDocDataUrl(url?: string | null): boolean {
-  if (!url) return false;
-  return url.startsWith('data:application/') || url.startsWith('data:text/');
-}
-
-function getDocDownloadName(title: string, dataUrl: string): string {
-  const safeBase = title.trim().replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 50) || 'source_document';
-  if (dataUrl.startsWith('data:application/pdf')) return `${safeBase}.pdf`;
-  if (dataUrl.startsWith('data:text/plain')) return `${safeBase}.txt`;
-  if (dataUrl.includes('wordprocessingml')) return `${safeBase}.docx`;
-  if (dataUrl.startsWith('data:application/msword')) return `${safeBase}.doc`;
-  if (dataUrl.includes('opendocument.text')) return `${safeBase}.odt`;
-  return safeBase;
-}
-
 export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ language = 'el' }) => {
   const isEn = language === 'en';
 
@@ -142,6 +123,7 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
 
   // Modals & UI State
   const [activeSource, setActiveSource] = useState<RepositorySource | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string>('');
 
@@ -154,7 +136,8 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
   const [originHolder, setOriginHolder] = useState('');
   const [description, setDescription] = useState('');
   const [mediaMode, setMediaMode] = useState<'upload' | 'link'>('upload');
-  const [mediaUrl, setMediaUrl] = useState('');
+  const [uploadedFiles, setUploadedFiles] = useState<MediaAttachmentItem[]>([]);
+  const [mediaLink, setMediaLink] = useState('');
   const [driveLink, setDriveLink] = useState('');
   const [isCompressing, setIsCompressing] = useState(false);
   const [pinInput, setPinInput] = useState('');
@@ -200,7 +183,8 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
     setOriginHolder('');
     setDescription('');
     setMediaMode('upload');
-    setMediaUrl('');
+    setUploadedFiles([]);
+    setMediaLink('');
     setDriveLink('');
     setPinInput('');
     setFormError('');
@@ -216,45 +200,58 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
     setTeamName(src.team_name);
     setOriginHolder(src.origin_holder);
     setDescription(src.description);
-    setMediaUrl(src.media_url || '');
+    const parsed = parseMediaItems(src.media_url);
+    const files = parsed.filter(m => m.url.startsWith('data:') || isImageDataOrUrl(m.url));
+    const extLink = parsed.find(m => !m.url.startsWith('data:') && !isImageDataOrUrl(m.url))?.url || '';
+    setUploadedFiles(files);
+    setMediaLink(extLink);
     setDriveLink(src.drive_link || '');
-    const isExternalLink = Boolean(src.media_url && !src.media_url.startsWith('data:'));
-    setMediaMode(isExternalLink ? 'link' : 'upload');
+    setMediaMode(files.length === 0 && extLink ? 'link' : 'upload');
     setPinInput('');
     setFormError('');
     setIsAddModalOpen(true);
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
 
     setFormError('');
     setIsCompressing(true);
     try {
-      if (file.type.startsWith('image/')) {
-        const compressed = await compressHistoricalImage(file);
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          if (typeof reader.result === 'string') {
-            setMediaUrl(reader.result);
+      const newItems: MediaAttachmentItem[] = [];
+      const oversizedNames: string[] = [];
+
+      for (const file of files) {
+        if (file.type.startsWith('image/')) {
+          const compressed = await compressHistoricalImage(file);
+          const dataUrl = await readFileAsDataUrl(compressed);
+          newItems.push({ url: dataUrl, name: file.name });
+        } else {
+          if (file.size > MAX_DOCUMENT_SIZE_BYTES) {
+            oversizedNames.push(file.name);
+            continue;
           }
-          setIsCompressing(false);
-        };
-        reader.readAsDataURL(compressed);
-      } else {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          if (typeof reader.result === 'string') {
-            setMediaUrl(reader.result);
-          }
-          setIsCompressing(false);
-        };
-        reader.readAsDataURL(file);
+          const dataUrl = await readFileAsDataUrl(file);
+          newItems.push({ url: dataUrl, name: file.name });
+        }
+      }
+
+      if (newItems.length > 0) {
+        setUploadedFiles(prev => [...prev, ...newItems]);
+      }
+      if (oversizedNames.length > 0) {
+        setFormError(
+          isEn
+            ? `File(s) too large (> 2.5 MB): ${oversizedNames.join(', ')}. Please upload large documents to Google Drive and paste the link.`
+            : `Πολύ μεγάλο αρχείο (> 2,5 MB): ${oversizedNames.join(', ')}. Για μεγάλα έγγραφα προτιμήστε ανέβασμα στο Google Drive και επικόλληση του συνδέσμου.`
+        );
       }
     } catch {
-      setFormError(isEn ? 'Could not process file.' : 'Αδυναμία επεξεργασίας του αρχείου.');
+      setFormError(isEn ? 'Could not process one or more files.' : 'Αδυναμία επεξεργασίας ενός ή περισσότερων αρχείων.');
+    } finally {
       setIsCompressing(false);
+      e.target.value = '';
     }
   };
 
@@ -280,6 +277,12 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
       return;
     }
 
+    const combinedMedia: MediaAttachmentItem[] = [
+      ...uploadedFiles,
+      ...(mediaLink.trim() ? [{ url: mediaLink.trim() }] : []),
+    ];
+    const serializedMedia = serializeMediaItems(combinedMedia);
+
     if (editingSource) {
       const updatedSource: RepositorySource = {
         ...editingSource,
@@ -291,7 +294,7 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
         team_name: teamName.trim() || (isEn ? 'Research Team' : 'Ερευνητική Ομάδα'),
         origin_holder: originHolder.trim() || (isEn ? 'School Archive' : 'Σχολικό Αρχείο'),
         description: description.trim(),
-        media_url: mediaUrl.trim() || null,
+        media_url: serializedMedia,
         drive_link: driveLink.trim() || null,
       };
 
@@ -350,7 +353,7 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
       team_name: teamName.trim() || (isEn ? 'Research Team' : 'Ερευνητική Ομάδα'),
       origin_holder: originHolder.trim() || (isEn ? 'School Archive' : 'Σχολικό Αρχείο'),
       description: description.trim(),
-      media_url: mediaUrl.trim() || null,
+      media_url: serializedMedia,
       drive_link: driveLink.trim() || null,
       created_at: new Date().toISOString()
     };
@@ -629,19 +632,23 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
           {filteredSources.map(item => {
             const typeInfo = getTypeInfo(item.source_type);
             const TypeIcon = typeInfo.icon;
-            const hasPhoto = isImageDataOrUrl(item.media_url);
+            const mediaItems = parseMediaItems(item.media_url);
+            const firstPhoto = mediaItems.find(m => isImageDataOrUrl(m.url));
 
             return (
               <div
                 key={item.id}
-                onClick={() => setActiveSource(item)}
+                onClick={() => {
+                  setLightboxIndex(null);
+                  setActiveSource(item);
+                }}
                 className="group bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-amber-400 transition-all duration-300 overflow-hidden flex flex-col cursor-pointer"
               >
                 {/* Preview Media Banner */}
                 <div className="relative h-44 bg-slate-900 overflow-hidden flex items-center justify-center">
-                  {hasPhoto && item.media_url ? (
+                  {firstPhoto ? (
                     <img
-                      src={item.media_url}
+                      src={firstPhoto.url}
                       alt={item.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
@@ -652,6 +659,17 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
                       </div>
                       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
                         {isEn ? typeInfo.labelEn : typeInfo.labelEl}
+                      </span>
+                    </div>
+                  )}
+
+                  {mediaItems.length > 0 && (
+                    <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-slate-950/80 text-amber-300 text-[10px] font-bold border border-amber-400/40 backdrop-blur-sm flex items-center gap-1">
+                      <Paperclip className="w-3 h-3" />
+                      <span>
+                        {mediaItems.length === 1
+                          ? (isEn ? '1 file' : '1 αρχείο')
+                          : `${mediaItems.length} ${isEn ? 'files' : 'αρχεία'}`}
                       </span>
                     </div>
                   )}
@@ -760,42 +778,109 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
                 </h2>
               </div>
 
-              {/* Media Preview */}
-              {activeSource.media_url && (
-                <div>
-                  {isImageDataOrUrl(activeSource.media_url) ? (
-                    <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-inner">
-                      <img
-                        src={activeSource.media_url}
-                        alt={activeSource.title}
-                        className="w-full max-h-[460px] object-contain mx-auto"
-                      />
-                    </div>
-                  ) : isDocDataUrl(activeSource.media_url) ? (
-                    <div className="rounded-2xl p-6 bg-slate-50 border border-slate-200 flex flex-col items-center justify-center gap-3 text-center">
-                      <FileText className="w-12 h-12 text-amber-600" />
-                      <div>
-                        <p className="text-sm font-bold text-slate-800">
-                          {isEn ? 'Attached Document / Text File' : 'Επισυναπτόμενο Έγγραφο / Αρχείο Κειμένου'}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          {isEn ? 'Click below to view or download' : 'Κάντε κλικ παρακάτω για προβολή ή αποθήκευση'}
-                        </p>
-                      </div>
-                      <a
-                        href={activeSource.media_url}
-                        download={getDocDownloadName(activeSource.title, activeSource.media_url)}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm"
+              {/* Media Preview (Multiple Photos, Documents & Videos) */}
+              {(() => {
+                const mediaItems = parseMediaItems(activeSource.media_url);
+                if (mediaItems.length === 0) return null;
+                const imageItems = mediaItems.filter(m => isImageDataOrUrl(m.url));
+                const docItems = mediaItems.filter(m => !isImageDataOrUrl(m.url) && isDocDataUrl(m.url));
+                const embedItems = mediaItems.filter(m => !isImageDataOrUrl(m.url) && !isDocDataUrl(m.url));
+
+                return (
+                  <div className="space-y-4">
+                    {imageItems.length === 1 && (
+                      <div
+                        className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-inner cursor-zoom-in group"
+                        onClick={() => setLightboxIndex(0)}
                       >
-                        <ExternalLink className="w-4 h-4" />
-                        <span>{isEn ? 'Open / Download File' : 'Άνοιγμα / Λήψη Αρχείου'}</span>
-                      </a>
-                    </div>
-                  ) : (
-                    <SmartVideoEmbed url={activeSource.media_url} title={activeSource.title} />
-                  )}
-                </div>
-              )}
+                        <img
+                          src={imageItems[0].url}
+                          alt={imageItems[0].name || activeSource.title}
+                          className="w-full max-h-[460px] object-contain mx-auto group-hover:scale-[1.01] transition"
+                        />
+                      </div>
+                    )}
+
+                    {imageItems.length > 1 && (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between text-xs font-bold text-slate-600">
+                          <span>
+                            {isEn ? `Photo Gallery (${imageItems.length})` : `Συλλογή Φωτογραφιών (${imageItems.length})`}
+                          </span>
+                          <span className="text-[11px] font-normal text-slate-400">
+                            {isEn ? 'Click any photo to enlarge' : 'Κλικ σε οποιαδήποτε φωτογραφία για μεγέθυνση'}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {imageItems.map((img, idx) => (
+                            <div
+                              key={idx}
+                              onClick={() => setLightboxIndex(idx)}
+                              className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-sm cursor-zoom-in group relative h-52"
+                            >
+                              <img
+                                src={img.url}
+                                alt={img.name || `${activeSource.title} #${idx + 1}`}
+                                className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                              />
+                              <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-bold">
+                                {idx + 1} / {imageItems.length}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {docItems.length > 0 && (
+                      <div className="space-y-2">
+                        {docItems.length > 1 && (
+                          <p className="text-xs font-bold text-slate-600">
+                            {isEn ? `Attached Documents (${docItems.length})` : `Επισυναπτόμενα Έγγραφα / Αρχεία (${docItems.length})`}
+                          </p>
+                        )}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {docItems.map((doc, idx) => {
+                            const downloadName = getDocDownloadName(activeSource.title, doc.url, doc.name, 'source_document');
+                            return (
+                              <div
+                                key={idx}
+                                className="rounded-2xl p-4 bg-slate-50 border border-slate-200 flex items-center justify-between gap-3"
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <div className="p-2.5 rounded-xl bg-amber-100 text-amber-700 shrink-0">
+                                    <FileText className="w-5 h-5" />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-bold text-slate-800 truncate" title={downloadName}>
+                                      {downloadName}
+                                    </p>
+                                    <p className="text-[11px] text-slate-500">
+                                      {isEn ? 'Attached file' : 'Επισυναπτόμενο αρχείο'}
+                                    </p>
+                                  </div>
+                                </div>
+                                <a
+                                  href={doc.url}
+                                  download={downloadName}
+                                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow-sm shrink-0"
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                  <span>{isEn ? 'Download' : 'Λήψη'}</span>
+                                </a>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {embedItems.map((emb, idx) => (
+                      <SmartVideoEmbed key={idx} url={emb.url} title={activeSource.title} />
+                    ))}
+                  </div>
+                );
+              })()}
 
               {/* Optional Google Drive Full File Button */}
               {activeSource.drive_link && (
@@ -871,6 +956,61 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
           </div>
         </div>
       )}
+
+      {/* Lightbox for Enlarged Source Photos */}
+      {activeSource && lightboxIndex !== null && (() => {
+        const imageItems = parseMediaItems(activeSource.media_url).filter(m => isImageDataOrUrl(m.url));
+        const currentImg = imageItems[lightboxIndex];
+        if (!currentImg) return null;
+        return (
+          <div
+            className="fixed inset-0 z-[60] bg-black/95 flex items-center justify-center p-4"
+            onClick={() => setLightboxIndex(null)}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(null)}
+              className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            {imageItems.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={e => {
+                    e.stopPropagation();
+                    setLightboxIndex((lightboxIndex - 1 + imageItems.length) % imageItems.length);
+                  }}
+                  className="absolute left-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+                >
+                  <ChevronLeft className="w-6 h-6" />
+                </button>
+                <button
+                  type="button"
+                  onClick={e => {
+                    e.stopPropagation();
+                    setLightboxIndex((lightboxIndex + 1) % imageItems.length);
+                  }}
+                  className="absolute right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+                >
+                  <ChevronRight className="w-6 h-6" />
+                </button>
+              </>
+            )}
+            <div className="max-w-5xl max-h-[88vh] flex flex-col items-center gap-2" onClick={e => e.stopPropagation()}>
+              <img
+                src={currentImg.url}
+                alt={currentImg.name || activeSource.title}
+                className="max-w-full max-h-[82vh] object-contain rounded-xl"
+              />
+              <span className="text-xs text-slate-300 font-medium">
+                {lightboxIndex + 1} / {imageItems.length}{currentImg.name ? ` — ${currentImg.name}` : ''}
+              </span>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ============================================================== */}
       {/* ADD NEW SOURCE MODAL (ΦΟΡΜΑ ΚΑΤΑΧΩΡΙΣΗΣ ΝΕΑΣ ΠΗΓΗΣ)            */}
@@ -1023,7 +1163,10 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
                       }`}
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      <span>{isEn ? 'Upload File' : 'Ανέβασμα Αρχείου'}</span>
+                      <span>
+                        {isEn ? 'Upload Files' : 'Ανέβασμα Αρχείων'}
+                        {uploadedFiles.length > 0 ? ` (${uploadedFiles.length})` : ''}
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -1039,54 +1182,78 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
                 </div>
 
                 {mediaMode === 'upload' ? (
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <input
                       type="file"
-                      accept="image/*,.pdf,.doc,.docx,.txt,.odt"
+                      multiple
+                      accept="image/*,.pdf,.doc,.docx,.txt,.odt,.ppt,.pptx,.xls,.xlsx,.csv"
                       onChange={handleFileUpload}
                       className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200 cursor-pointer"
                     />
+                    <p className="text-[11px] text-slate-500">
+                      {isEn
+                        ? 'You can select multiple files at once (photos, PDF, Word, text) or add more. For documents > 2.5 MB, use Google Drive link.'
+                        : 'Μπορείτε να επιλέξετε πολλά αρχεία ταυτόχρονα (φωτογραφίες, PDF, Word, κείμενα). Για έγγραφα άνω των 2,5 MB, προτιμήστε σύνδεσμο Google Drive.'}
+                    </p>
                     {isCompressing && (
                       <p className="text-xs text-amber-700 font-bold animate-pulse">
-                        {isEn ? 'Processing file...' : 'Γίνεται επεξεργασία του αρχείου...'}
+                        {isEn ? 'Processing files...' : 'Γίνεται επεξεργασία των αρχείων...'}
                       </p>
                     )}
-                    {mediaUrl && (
-                      mediaUrl.startsWith('data:image/') ? (
-                        <div className="mt-2 relative inline-block">
-                          <img src={mediaUrl} alt="Preview" className="h-24 rounded-xl border border-slate-300 object-cover" />
-                          <button
-                            type="button"
-                            onClick={() => setMediaUrl('')}
-                            className="absolute -top-2 -right-2 p-1 rounded-full bg-rose-600 text-white shadow"
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ) : mediaUrl.startsWith('data:') ? (
-                        <div className="mt-2 relative inline-flex items-center gap-2 px-3 py-2 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-950 font-bold">
-                          <FileText className="w-4 h-4 text-amber-700" />
-                          <span>{isEn ? 'File attached' : 'Επισυναπτόμενο αρχείο'}</span>
-                          <button
-                            type="button"
-                            onClick={() => setMediaUrl('')}
-                            className="p-1 rounded-full bg-rose-600 text-white shadow hover:bg-rose-700 ml-2"
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ) : null
+                    {uploadedFiles.length > 0 && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+                        {uploadedFiles.map((fileItem, idx) => (
+                          <div key={idx} className="relative group">
+                            {isImageDataOrUrl(fileItem.url) ? (
+                              <div className="rounded-xl border border-slate-300 bg-white overflow-hidden">
+                                <img
+                                  src={fileItem.url}
+                                  alt={fileItem.name || `Preview ${idx + 1}`}
+                                  className="h-24 w-full object-cover"
+                                />
+                                {fileItem.name && (
+                                  <p className="px-2 py-1 text-[10px] text-slate-600 truncate bg-slate-50 border-t border-slate-200">
+                                    {fileItem.name}
+                                  </p>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="h-24 p-2.5 rounded-xl border border-amber-200 bg-amber-50 flex flex-col items-center justify-center text-center gap-1.5">
+                                <FileText className="w-6 h-6 text-amber-700 shrink-0" />
+                                <span className="text-[11px] text-amber-950 font-bold line-clamp-2 break-all">
+                                  {fileItem.name || (isEn ? 'Attached file' : 'Επισυναπτόμενο αρχείο')}
+                                </span>
+                              </div>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setUploadedFiles(prev => prev.filter((_, i) => i !== idx))}
+                              className="absolute -top-2 -right-2 p-1 rounded-full bg-rose-600 hover:bg-rose-700 text-white shadow"
+                              title={isEn ? 'Remove file' : 'Αφαίρεση αρχείου'}
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </div>
                 ) : (
                   <div className="space-y-1.5">
                     <input
                       type="url"
-                      value={mediaUrl}
-                      onChange={e => setMediaUrl(e.target.value)}
+                      value={mediaLink}
+                      onChange={e => setMediaLink(e.target.value)}
                       placeholder="https://drive.google.com/file/d/... ή https://youtu.be/... ή https://video.sch.gr/..."
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs focus:border-amber-500 outline-none"
                     />
+                    {uploadedFiles.length > 0 && (
+                      <p className="text-[11px] text-amber-800 font-medium">
+                        {isEn
+                          ? `Note: ${uploadedFiles.length} uploaded file(s) are also attached and will be saved together.`
+                          : `Σημείωση: Έχετε επισυνάψει και ${uploadedFiles.length} αρχείο/α, τα οποία θα αποθηκευτούν μαζί με τον σύνδεσμο.`}
+                      </p>
+                    )}
                     <p className="text-[11px] text-slate-500">
                       {isEn
                         ? 'Tip: For Google Drive files, make sure sharing is set to "Anyone with the link can view".'

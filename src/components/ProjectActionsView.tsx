@@ -28,6 +28,7 @@ import {
 import { ChaniaLighthouseIcon } from './ChaniaLighthouseIcon';
 import { SmartVideoEmbed } from './SmartVideoEmbed';
 import { compressHistoricalImage } from '../utils/imageCompressor';
+import { MAX_DOCUMENT_SIZE_BYTES } from '../utils/mediaAttachments';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import type { ProjectAction, ActionCategory } from '../types/database.types';
 import type { Language } from '../data/translations';
@@ -326,17 +327,31 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
     setIsCompressing(true);
     try {
       const newItems: ActionMediaItem[] = [];
+      const oversizedNames: string[] = [];
       for (const file of files) {
         if (file.type.startsWith('image/')) {
           const compressed = await compressHistoricalImage(file);
           const dataUrl = await readFileAsDataUrl(compressed);
           newItems.push({ url: dataUrl, name: file.name });
         } else {
+          if (file.size > MAX_DOCUMENT_SIZE_BYTES) {
+            oversizedNames.push(file.name);
+            continue;
+          }
           const dataUrl = await readFileAsDataUrl(file);
           newItems.push({ url: dataUrl, name: file.name });
         }
       }
-      setUploadedFiles(prev => [...prev, ...newItems]);
+      if (newItems.length > 0) {
+        setUploadedFiles(prev => [...prev, ...newItems]);
+      }
+      if (oversizedNames.length > 0) {
+        setFormError(
+          isEn
+            ? `File(s) too large (> 2.5 MB): ${oversizedNames.join(', ')}. Please upload large documents to Google Drive and paste the link.`
+            : `Πολύ μεγάλο αρχείο (> 2,5 MB): ${oversizedNames.join(', ')}. Για μεγάλα έγγραφα προτιμήστε ανέβασμα στο Google Drive και επικόλληση του συνδέσμου.`
+        );
+      }
     } catch {
       setFormError(isEn ? 'Could not process one or more files.' : 'Αδυναμία επεξεργασίας ενός ή περισσότερων αρχείων.');
     } finally {
@@ -1268,8 +1283,8 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
                     />
                     <p className="text-[11px] text-slate-500">
                       {isEn
-                        ? 'You can select multiple files at once (photos, PDF, Word, text, presentations) or add more in batches.'
-                        : 'Μπορείτε να επιλέξετε πολλά αρχεία ταυτόχρονα (φωτογραφίες, PDF, Word, κείμενα, παρουσιάσεις) ή να προσθέσετε κι άλλα.'}
+                        ? 'You can select multiple files at once (photos, PDF, Word, text, presentations). For documents > 2.5 MB, use Google Drive link.'
+                        : 'Μπορείτε να επιλέξετε πολλά αρχεία ταυτόχρονα (φωτογραφίες, PDF, Word, κείμενα, παρουσιάσεις). Για έγγραφα άνω των 2,5 MB, προτιμήστε σύνδεσμο Google Drive.'}
                     </p>
                     {isCompressing && (
                       <p className="text-xs text-amber-700 font-bold animate-pulse">

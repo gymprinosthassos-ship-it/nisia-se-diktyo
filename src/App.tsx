@@ -73,6 +73,10 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentTab]);
+
   // Βοηθητική συνάρτηση διόρθωσης ονομασίας (3ο αντί για 4ο Λύκειο Χανίων)
   const sanitizeSchoolText = (text: string) =>
     text
@@ -544,7 +548,7 @@ export function App() {
       {showScrollTop && (
         <button
           onClick={scrollToTop}
-          className="no-print fixed bottom-6 right-6 z-50 p-3 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-amber-300"
+          className="no-print fixed bottom-6 right-6 z-30 p-3 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-amber-300"
           title="Επιστροφή στην κορυφή"
           aria-label="Επιστροφή στην κορυφή"
         >

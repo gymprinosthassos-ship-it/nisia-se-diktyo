@@ -66,7 +66,7 @@ export const TeamPortal: React.FC<TeamPortalProps> = ({ schools, teams, onSubmit
         school_name: school?.name || ''
       });
     } else {
-      setLoginError('Λανθασμένος κωδικός πρόσβασης ομάδας. Δοκιμάστε: 123456');
+      setLoginError('Λανθασμένος κωδικός πρόσβασης ομάδας.');
     }
   };
 
@@ -199,14 +199,11 @@ export const TeamPortal: React.FC<TeamPortalProps> = ({ schools, teams, onSubmit
             </label>
             <input
               type="password"
-              placeholder="π.χ. 123456"
+              placeholder="••••••"
               value={passcode}
               onChange={e => setPasscode(e.target.value)}
               className="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-blue-500"
             />
-            <span className="text-[11px] text-slate-400 mt-1 block">
-              * Για τη δοκιμή, χρησιμοποιήστε τον κωδικό: <code>123456</code>
-            </span>
           </div>
 
           <button
