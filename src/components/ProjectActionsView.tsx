@@ -398,11 +398,16 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
       }
 
       let syncedCloud = false;
-      if (isSupabaseConfigured()) {
+      const cloudEnabled = isSupabaseConfigured();
+      if (cloudEnabled) {
         try {
           const { id: _id, created_at: _createdAt, ...updatePayload } = updatedAction;
-          const { error } = await supabase.from('project_actions').update(updatePayload).eq('id', editingAction.id);
-          if (!error) syncedCloud = true;
+          const { data, error } = await supabase
+            .from('project_actions')
+            .update(updatePayload)
+            .eq('id', editingAction.id)
+            .select();
+          if (!error && data && data.length > 0) syncedCloud = true;
         } catch {
           // ignore
         }
@@ -415,6 +420,10 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
           ? isEn
             ? 'Action updated & synced live!'
             : 'Η δράση ενημερώθηκε ζωντανά στη βάση!'
+          : cloudEnabled
+          ? isEn
+            ? 'Saved locally only (check Supabase UPDATE permissions).'
+            : 'Αποθηκεύτηκε μόνο τοπικά (ελέγξτε τα δικαιώματα UPDATE στη βάση).'
           : isEn
           ? 'Action updated successfully!'
           : 'Η δράση ενημερώθηκε με επιτυχία!'

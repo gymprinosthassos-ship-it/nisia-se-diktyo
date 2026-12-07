@@ -196,3 +196,83 @@ INSERT INTO sources (
     'Creative Commons BY-NC',
     'Η μαρτυρία καταγράφηκε το 1995. Παρότι εκ των υστέρων αφήγηση, διασταυρώνεται πλήρως με τα έγγραφα του Δήμου.'
 ) ON CONFLICT DO NOTHING;
+
+-- ==============================================================================
+-- 6. ΠΙΝΑΚΑΣ ΔΡΑΣΕΩΝ ΕΡΓΟΥ (PROJECT ACTIONS) & ΠΟΛΙΤΙΚΕΣ ΓΙΑ ΟΛΟΥΣ ΤΟΥΣ ΧΡΗΣΤΕΣ
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS project_actions (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    action_date TEXT NOT NULL,
+    category TEXT NOT NULL,
+    island TEXT NOT NULL,
+    team_name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    media_url TEXT,
+    album_link TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE project_actions ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read project_actions" ON project_actions;
+CREATE POLICY "Public read project_actions"
+    ON project_actions FOR SELECT
+    USING (true);
+
+DROP POLICY IF EXISTS "Public insert project_actions" ON project_actions;
+CREATE POLICY "Public insert project_actions"
+    ON project_actions FOR INSERT
+    WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public update project_actions" ON project_actions;
+CREATE POLICY "Public update project_actions"
+    ON project_actions FOR UPDATE
+    USING (true)
+    WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public delete project_actions" ON project_actions;
+CREATE POLICY "Public delete project_actions"
+    ON project_actions FOR DELETE
+    USING (true);
+
+-- ==============================================================================
+-- 7. ΠΙΝΑΚΑΣ ΑΠΟΘΕΤΗΡΙΟΥ ΠΗΓΩΝ (REPOSITORY SOURCES) & ΠΟΛΙΤΙΚΕΣ ΓΙΑ ΟΛΟΥΣ
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS repository_sources (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    source_type TEXT NOT NULL,
+    date_display TEXT NOT NULL,
+    year_sort INT NOT NULL DEFAULT 1830,
+    island TEXT NOT NULL,
+    team_name TEXT NOT NULL,
+    origin_holder TEXT NOT NULL,
+    description TEXT NOT NULL,
+    media_url TEXT,
+    drive_link TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE repository_sources ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read repository_sources" ON repository_sources;
+CREATE POLICY "Public read repository_sources"
+    ON repository_sources FOR SELECT
+    USING (true);
+
+DROP POLICY IF EXISTS "Public insert repository_sources" ON repository_sources;
+CREATE POLICY "Public insert repository_sources"
+    ON repository_sources FOR INSERT
+    WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public update repository_sources" ON repository_sources;
+CREATE POLICY "Public update repository_sources"
+    ON repository_sources FOR UPDATE
+    USING (true)
+    WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public delete repository_sources" ON repository_sources;
+CREATE POLICY "Public delete repository_sources"
+    ON repository_sources FOR DELETE
+    USING (true);

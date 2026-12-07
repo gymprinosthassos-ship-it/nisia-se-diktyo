@@ -307,11 +307,16 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
       }
 
       let syncedCloud = false;
-      if (isSupabaseConfigured()) {
+      const cloudEnabled = isSupabaseConfigured();
+      if (cloudEnabled) {
         try {
           const { id: _id, created_at: _createdAt, ...updatePayload } = updatedSource;
-          const { error } = await supabase.from('repository_sources').update(updatePayload).eq('id', editingSource.id);
-          if (!error) syncedCloud = true;
+          const { data, error } = await supabase
+            .from('repository_sources')
+            .update(updatePayload)
+            .eq('id', editingSource.id)
+            .select();
+          if (!error && data && data.length > 0) syncedCloud = true;
         } catch {
           // ignore
         }
@@ -324,6 +329,10 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
           ? isEn
             ? 'Source updated & synced live!'
             : 'Η πηγή ενημερώθηκε ζωντανά στη βάση!'
+          : cloudEnabled
+          ? isEn
+            ? 'Saved locally only (check Supabase UPDATE permissions).'
+            : 'Αποθηκεύτηκε μόνο τοπικά (ελέγξτε τα δικαιώματα UPDATE στη βάση).'
           : isEn
           ? 'Source updated successfully!'
           : 'Η πηγή ενημερώθηκε με επιτυχία!'
