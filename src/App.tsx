@@ -26,7 +26,8 @@ Anchor,
   Menu,
   X,
   ChevronUp,
-  HelpCircle
+  HelpCircle,
+  ZoomIn
 } from 'lucide-react';
 
 export function App() {
@@ -59,6 +60,17 @@ export function App() {
   const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
   const [isNarratorOpen, setIsNarratorOpen] = useState<boolean>(false);
+  const [enlargedImage, setEnlargedImage] = useState<{ src: string; alt: string; caption?: string } | null>(null);
+
+  // Κλείσιμο lightbox μεγέθυνσης με το πλήκτρο Escape
+  useEffect(() => {
+    if (!enlargedImage) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setEnlargedImage(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [enlargedImage]);
 
   // Παρακολούθηση scroll για το Scroll-to-Top κουμπί
   useEffect(() => {
@@ -715,17 +727,33 @@ export function App() {
               {t.footerCopyright}
             </p>
 
-            {/* Developer Credit */}
-            <div className="flex items-center gap-3.5 px-4 py-2 rounded-2xl bg-[#0b1d3a] border border-[#c8963e]/30 shadow-lg hover:border-[#e5c17b]/60 transition duration-300 group">
+            {/* Developer Credit (Clickable for Zoom Lightbox) */}
+            <button
+              type="button"
+              onClick={() =>
+                setEnlargedImage({
+                  src: '/anaskalli-logo.png?v=3',
+                  alt: 'ANASKALLI Logo',
+                  caption: language === 'en' ? 'Website Development: ANASKALLI' : 'Ανάπτυξη Ιστοσελίδας: ANASKALLI',
+                })
+              }
+              title={language === 'en' ? 'Click to enlarge logo' : 'Κλικ για μεγέθυνση του λογότυπου'}
+              className="flex items-center gap-3.5 px-4 py-2 rounded-2xl bg-[#0b1d3a] border border-[#c8963e]/30 shadow-lg hover:border-[#e5c17b]/70 transition duration-300 group cursor-pointer"
+            >
               <span className="text-[#f8eed8] font-serif font-bold text-sm tracking-wide">
                 Ανάπτυξη Ιστοσελίδας:
               </span>
-              <img 
-                src="/anaskalli-logo.png" 
-                alt="ANASKALLI" 
-                className="h-14 sm:h-16 w-auto object-contain rounded-lg shadow-md group-hover:scale-105 transition duration-300 border border-[#d4a853]/30"
-              />
-            </div>
+              <div className="relative">
+                <img 
+                  src="/anaskalli-logo.png?v=3" 
+                  alt="ANASKALLI" 
+                  className="h-14 sm:h-16 w-auto object-contain rounded-lg shadow-md group-hover:scale-105 transition duration-300 border border-[#d4a853]/30"
+                />
+                <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#d4a853] text-[#08162c] flex items-center justify-center shadow opacity-85 group-hover:opacity-100 group-hover:scale-110 transition">
+                  <ZoomIn className="w-3 h-3" />
+                </span>
+              </div>
+            </button>
 
             <div className="flex items-center gap-3">
               <span className="px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 text-slate-300 text-xs font-medium">
@@ -753,6 +781,43 @@ export function App() {
         language={language}
         onClose={() => setIsGuideOpen(false)} 
       />
+
+      {/* Image Zoom Lightbox Modal */}
+      {enlargedImage && (
+        <div
+          onClick={() => setEnlargedImage(null)}
+          className="fixed inset-0 z-50 bg-[#08162c]/90 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn cursor-zoom-out"
+          role="dialog"
+          aria-modal="true"
+          aria-label={enlargedImage.alt}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-lg w-full flex flex-col items-center gap-3 cursor-default"
+          >
+            <button
+              type="button"
+              onClick={() => setEnlargedImage(null)}
+              className="self-end p-2 rounded-full bg-white/10 hover:bg-[#d4a853] text-white hover:text-[#08162c] border border-white/20 transition shadow-lg cursor-pointer"
+              aria-label={language === 'en' ? 'Close' : 'Κλείσιμο'}
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="p-2 sm:p-3 rounded-2xl bg-[#0b1d3a] border-2 border-[#d4a853]/60 shadow-2xl">
+              <img
+                src={enlargedImage.src}
+                alt={enlargedImage.alt}
+                className="max-h-[75vh] w-auto max-w-full object-contain rounded-xl"
+              />
+            </div>
+            {enlargedImage.caption && (
+              <p className="text-[#f8eed8] font-serif font-bold text-base tracking-wide text-center">
+                {enlargedImage.caption}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
