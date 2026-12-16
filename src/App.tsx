@@ -265,11 +265,13 @@ export function App() {
     { id: 'teachers' as const, label: t.navTeachers, icon: ShieldCheck, desc: t.navTeachersDesc },
   ];
 
+  const activeNavItem = navItems.find(i => i.id === currentTab) || navItems[0];
+
   return (
-    <div className="min-h-screen bg-[#f0f6fa] flex flex-col selection:bg-amber-500 selection:text-slate-900">
-      {/* Top Navbar */}
-      <header className="no-print sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 h-16 sm:h-20 flex items-center justify-between gap-2 xl:gap-4">
+    <div className="min-h-screen bg-[#faf7f2] flex flex-col selection:bg-[#d4a853] selection:text-[#08162c]">
+      {/* Top Navbar — Glassmorphic Aegean Navy & Brass */}
+      <header className="no-print sticky top-0 z-40 bg-[#0b1d3a]/95 backdrop-blur-md border-b border-[#c8963e]/25 text-white shadow-[0_8px_30px_rgba(8,22,44,0.28)]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-5 h-16 sm:h-[72px] flex items-center justify-between gap-2 xl:gap-4">
           {/* Logo & Τίτλος */}
           <div 
             onClick={() => {
@@ -278,26 +280,26 @@ export function App() {
             }}
             className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group shrink-0"
           >
-            <div className="relative shrink-0 w-10 h-10 sm:w-12 sm:h-12">
+            <div className="relative shrink-0 w-10 h-10 sm:w-11 sm:h-11">
               <img 
                 src="/logo.jpg" 
                 alt="Διασχολικό Εργαστήριο Ψηφιακής Τοπικής Ιστορίας" 
-                className="w-full h-full rounded-full border-2 border-amber-400 shadow-md object-cover group-hover:scale-105 group-hover:border-amber-300 transition duration-300"
+                className="w-full h-full rounded-full border-2 border-[#d4a853] shadow-md object-cover group-hover:scale-105 group-hover:border-[#e5c17b] transition duration-300"
               />
-              <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-blue-500 border-2 border-slate-900 rounded-full" title="Active"></span>
+              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-[#0b1d3a] rounded-full" title="Active"></span>
             </div>
             <div className="shrink-0">
-              <div className="text-sm sm:text-base font-serif font-bold text-white tracking-tight leading-tight group-hover:text-amber-300 transition whitespace-nowrap">
-                {language === 'en' ? 'Local History Lab' : 'Εργαστήριο Ιστορίας'}
+              <div className="text-base sm:text-lg font-serif font-bold text-white tracking-tight leading-none group-hover:text-[#e5c17b] transition whitespace-nowrap">
+                {language === 'en' ? 'Islands in Network' : 'Νησιά σε Δίκτυο'}
               </div>
-              <div className="text-[11px] sm:text-xs text-amber-200/80 font-serif whitespace-nowrap">
-                {language === 'en' ? 'Thassos & Crete (19th c.)' : 'Θάσος & Κρήτη (19ος αι.)'}
+              <div className="text-[11px] text-[#e5c17b]/85 font-sans font-medium tracking-wide mt-0.5 whitespace-nowrap">
+                {language === 'en' ? 'Thassos ⟷ Crete • 19th c.' : 'Θάσος ⟷ Κρήτη • 19ος αι.'}
               </div>
             </div>
           </div>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
+          <nav className="hidden lg:flex items-center gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentTab === item.id;
@@ -305,76 +307,74 @@ export function App() {
                 <button
                   key={item.id}
                   onClick={() => setCurrentTab(item.id)}
-                  className={`relative px-2.5 py-2 xl:px-3 xl:py-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap ${
+                  className={`relative px-2.5 py-2 xl:px-3 rounded-xl text-xs font-semibold tracking-tight transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap ${
                     isActive
-                      ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/20'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
+                      ? 'bg-[#d4a853] text-[#08162c] font-bold shadow-md shadow-[#c8963e]/25'
+                      : 'text-slate-200/90 hover:text-white hover:bg-white/10'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0 ${isActive ? 'text-slate-950' : 'text-slate-400'}`} />
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#08162c]' : 'text-[#e5c17b]/80'}`} />
                   <span>{item.label}</span>
-                  {isActive && (
-                    <span className="absolute -bottom-1 left-2.5 right-2.5 h-0.5 bg-amber-300 rounded-full"></span>
-                  )}
                 </button>
               );
             })}
 
+            {/* Subtle Divider before Utility Controls */}
+            <div className="w-px h-5 bg-white/15 mx-1.5" aria-hidden="true" />
+
             {/* Language Switcher [ EL | EN ] */}
-            <div className="ml-1 flex items-center bg-slate-800/95 border border-slate-700 rounded-xl p-0.5 text-xs font-bold shadow-inner" aria-label={t.langSwitchAria}>
+            <div className="flex items-center bg-[#08162c]/90 border border-white/15 rounded-xl p-0.5 text-[11px] font-bold shadow-inner" aria-label={t.langSwitchAria}>
               <button
                 onClick={() => handleLanguageChange('el')}
                 className={`px-2 py-1 rounded-lg transition-all flex items-center gap-1 ${
                   language === 'el'
-                    ? 'bg-amber-500 text-slate-950 font-black shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#d4a853] text-[#08162c] font-extrabold shadow-sm'
+                    : 'text-slate-300 hover:text-white'
                 }`}
                 title="Ελληνικά"
               >
-                <span>🇬🇷</span>
-                <span className="text-[11px]">EL</span>
+                <span>EL</span>
               </button>
               <button
                 onClick={() => handleLanguageChange('en')}
                 className={`px-2 py-1 rounded-lg transition-all flex items-center gap-1 ${
                   language === 'en'
-                    ? 'bg-amber-500 text-slate-950 font-black shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#d4a853] text-[#08162c] font-extrabold shadow-sm'
+                    : 'text-slate-300 hover:text-white'
                 }`}
                 title="English"
               >
-                <span>🇬🇧</span>
-                <span className="text-[11px]">EN</span>
+                <span>EN</span>
               </button>
             </div>
 
             {/* Digital Narrator Button */}
             <button
               onClick={() => setIsNarratorOpen(true)}
-              className="ml-1 px-3 py-2 rounded-xl text-xs font-bold text-amber-200 hover:text-white bg-slate-800/90 hover:bg-slate-700/80 border border-amber-500/40 hover:border-amber-400 transition flex items-center gap-2 shadow-sm"
+              className="ml-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[#f8eed8] hover:text-white bg-white/10 hover:bg-white/15 border border-[#d4a853]/45 hover:border-[#e5c17b] transition flex items-center gap-2 shadow-sm"
               title={language === 'en' ? "19th Century Digital Narrator" : "Ψηφιακός Αφηγητής 19ου Αιώνα"}
             >
-              <div className="w-5 h-5 rounded-full overflow-hidden border border-amber-400 shrink-0">
+              <div className="w-5 h-5 rounded-full overflow-hidden border border-[#d4a853] shrink-0">
                 <Traveler19thAvatar className="w-full h-full object-cover" showBorder={false} />
               </div>
-              <span className="hidden lg:inline">{language === 'en' ? 'Narrator' : 'Αφηγητής'}</span>
+              <span className="hidden xl:inline">{language === 'en' ? 'Narrator' : 'Αφηγητής'}</span>
             </button>
 
             {/* Help & Guide Button */}
             <button
               onClick={() => setIsGuideOpen(true)}
-              className="ml-1 px-3 py-2 rounded-xl text-xs font-bold text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition flex items-center gap-1.5 shadow-sm"
+              className="ml-0.5 p-2 xl:px-2.5 xl:py-1.5 rounded-xl text-xs font-semibold text-[#e5c17b] hover:text-white bg-[#c8963e]/15 hover:bg-[#c8963e]/25 border border-[#c8963e]/35 transition flex items-center gap-1.5 shadow-sm"
               title="Εγχειρίδιο Χρήσης & Βοήθεια"
             >
-              <HelpCircle className="w-4 h-4 text-amber-400" />
-              <span>{t.helpButton}</span>
+              <HelpCircle className="w-4 h-4 text-[#e5c17b]" />
+              <span className="hidden xl:inline">{t.helpButton}</span>
             </button>
           </nav>
 
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="lg:hidden p-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-[#d4a853]"
             aria-label="Μενού πλοήγησης"
           >
             {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -383,7 +383,7 @@ export function App() {
 
         {/* Mobile Navigation Drawer */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden bg-slate-900 border-b border-slate-800 px-4 pt-2 pb-6 space-y-2 animate-fadeIn">
+          <div className="lg:hidden bg-[#08162c] border-b border-[#c8963e]/25 px-4 pt-2 pb-6 space-y-2 animate-fadeIn">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentTab === item.id;
@@ -394,16 +394,16 @@ export function App() {
                     setCurrentTab(item.id);
                     setIsMobileMenuOpen(false);
                   }}
-                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-3 transition ${
+                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3 transition ${
                     isActive
-                      ? 'bg-amber-500 text-slate-950 font-black'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                      ? 'bg-[#d4a853] text-[#08162c] font-bold'
+                      : 'text-slate-200 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   <Icon className="w-5 h-5 shrink-0" />
                   <div>
                     <div>{item.label}</div>
-                    <div className={`text-[11px] font-normal ${isActive ? 'text-slate-900' : 'text-slate-400'}`}>
+                    <div className={`text-[11px] font-normal ${isActive ? 'text-[#08162c]/80' : 'text-slate-400'}`}>
                       {item.desc}
                     </div>
                   </div>
@@ -411,20 +411,44 @@ export function App() {
               );
             })}
 
+            {/* Mobile Language Switcher */}
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                onClick={() => handleLanguageChange('el')}
+                className={`flex-1 py-2 rounded-xl text-xs font-bold border transition ${
+                  language === 'el'
+                    ? 'bg-[#d4a853] text-[#08162c] border-[#d4a853]'
+                    : 'bg-white/5 text-slate-300 border-white/10'
+                }`}
+              >
+                Ελληνικά (EL)
+              </button>
+              <button
+                onClick={() => handleLanguageChange('en')}
+                className={`flex-1 py-2 rounded-xl text-xs font-bold border transition ${
+                  language === 'en'
+                    ? 'bg-[#d4a853] text-[#08162c] border-[#d4a853]'
+                    : 'bg-white/5 text-slate-300 border-white/10'
+                }`}
+              >
+                English (EN)
+              </button>
+            </div>
+
             {/* Mobile Narrator Button */}
             <button
               onClick={() => {
                 setIsNarratorOpen(true);
                 setIsMobileMenuOpen(false);
               }}
-              className="w-full text-left px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-3 text-amber-200 bg-slate-800/80 border border-amber-500/30 hover:bg-amber-500/20 transition"
+              className="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3 text-[#f8eed8] bg-white/10 border border-[#d4a853]/35 hover:bg-[#c8963e]/20 transition"
             >
-              <div className="w-7 h-7 rounded-full overflow-hidden border border-amber-400 shrink-0">
+              <div className="w-7 h-7 rounded-full overflow-hidden border border-[#d4a853] shrink-0">
                 <Traveler19thAvatar className="w-full h-full object-cover" showBorder={false} />
               </div>
               <div>
                 <div>{language === 'en' ? '19th C. Digital Narrator' : 'Ψηφιακός Αφηγητής 19ου Αιώνα'}</div>
-                <div className="text-[11px] font-normal text-amber-300/80">
+                <div className="text-[11px] font-normal text-[#e5c17b]/85">
                   {language === 'en' ? 'Interactive audio inquiry & historical guide' : 'Διαδραστική ακουστική περιήγηση & ιστορικός οδηγός'}
                 </div>
               </div>
@@ -436,83 +460,154 @@ export function App() {
                 setIsGuideOpen(true);
                 setIsMobileMenuOpen(false);
               }}
-              className="w-full text-left px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-3 text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition"
+              className="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3 text-[#e5c17b] bg-[#c8963e]/15 border border-[#c8963e]/30 hover:bg-[#c8963e]/25 transition"
             >
-              <HelpCircle className="w-5 h-5 text-amber-400 shrink-0" />
+              <HelpCircle className="w-5 h-5 text-[#e5c17b] shrink-0" />
               <div>
                 <div>Εγχειρίδιο Χρήσης & Βοήθεια</div>
-                <div className="text-[11px] font-normal text-amber-200/80">Οδηγίες για μαθητές & καθηγητές</div>
+                <div className="text-[11px] font-normal text-[#f8eed8]/75">Οδηγίες για μαθητές & καθηγητές</div>
               </div>
             </button>
 
-            <div className="pt-3 mt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400 px-2">
+            <div className="pt-3 mt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400 px-2">
               <span>{t.prinosSchoolBadge} ⟷ 3ο ΓΕΛ Χανίων</span>
-              <span className="text-amber-400 font-bold">2026-2027</span>
+              <span className="text-[#e5c17b] font-bold">2026–2027</span>
             </div>
           </div>
         )}
       </header>
 
-      {/* Hero Banner with Historical Aesthetic & Artwork Background */}
-      <section className="no-print relative bg-slate-950 text-white pt-12 pb-16 sm:pb-20 px-4 overflow-hidden border-b border-slate-800">
-        {/* Background Artwork Layer (clearly visible, saturated historical illustration) */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-80 filter saturate-125 contrast-110 pointer-events-none scale-105"
-          style={{ backgroundImage: `url('/logo.jpg')` }}
-        />
-        {/* Soft Localized Dark Overlays to ensure text is crisp and readable */}
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/35 to-slate-950/45 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-slate-950/60 pointer-events-none" />
+      {/* Hero Showcase (Full Cinematic Banner on Home / Compact Ribbon on Sub-pages) */}
+      {currentTab === 'identity' ? (
+        <section className="no-print relative bg-[#08162c] text-white pt-12 pb-20 sm:pt-16 sm:pb-24 px-4 overflow-hidden">
+          {/* Background Artwork Layer */}
+          <div 
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-45 filter saturate-110 contrast-110 pointer-events-none scale-105"
+            style={{ backgroundImage: `url('/logo.jpg')` }}
+          />
+          {/* Rich Aegean Navy Gradient Overlays */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#08162c]/95 via-[#0b1d3a]/80 to-[#102a4c]/75 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#08162c] via-transparent to-[#08162c]/55 pointer-events-none" />
 
-        {/* Subtle background glow */}
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute bottom-0 left-10 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          {/* Subtle Decorative Compass Rose SVG in Background */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 200 200"
+            className="hidden md:block absolute -right-10 top-1/2 -translate-y-1/2 w-[340px] h-[340px] text-[#d4a853]/[0.09] pointer-events-none select-none"
+          >
+            <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="4 4" />
+            <circle cx="100" cy="100" r="64" fill="none" stroke="currentColor" strokeWidth="0.8" />
+            <polygon points="100,12 110,90 188,100 110,110 100,188 90,110 12,100 90,90" fill="currentColor" />
+            <polygon points="100,36 106,94 164,100 106,106 100,164 94,106 36,100 94,94" fill="none" stroke="currentColor" strokeWidth="1" />
+          </svg>
 
-        <div className="relative max-w-6xl mx-auto flex flex-col justify-center min-h-[170px] sm:min-h-[210px]">
-          {/* Title with Circular Seal Medallion */}
-          <div className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-6">
-            <div className="relative shrink-0 group mx-auto sm:mx-0">
-              <img 
-                src="/logo.jpg" 
-                alt="Σφραγίδα Διασχολικού Εργαστηρίου" 
-                className="w-24 h-24 sm:w-32 sm:h-32 rounded-full border-2 border-amber-400 shadow-2xl object-cover ring-4 ring-amber-500/30 group-hover:scale-105 group-hover:border-amber-300 transition duration-300"
-              />
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-3xl lg:text-4xl font-serif font-bold text-white tracking-tight leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
-                {t.labTitle}
-              </h1>
-              <div className="inline-block mt-2 px-3 py-1 bg-amber-500/20 border border-amber-400/40 rounded-full text-amber-300 font-semibold text-xs sm:text-sm tracking-wide">
-                {language === 'en' ? 'Academic Year 2026 – 2027' : 'Σχολικό Έτος 2026 – 2027'}
+          {/* Warm Brass & Aegean Ambient Glows */}
+          <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#1c4678]/25 rounded-full blur-3xl pointer-events-none"></div>
+          <div className="absolute bottom-6 left-10 w-80 h-80 bg-[#c8963e]/15 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div className="relative max-w-6xl mx-auto">
+            <div className="flex flex-col md:flex-row items-center md:items-center text-center md:text-left gap-7 sm:gap-9">
+              {/* Circular Seal Medallion */}
+              <div className="relative shrink-0 group mx-auto md:mx-0">
+                <div className="absolute -inset-2 rounded-full bg-gradient-to-tr from-[#c8963e]/40 via-[#e5c17b]/20 to-transparent blur-md opacity-75 group-hover:opacity-100 transition duration-500" />
+                <img 
+                  src="/logo.jpg" 
+                  alt="Σφραγίδα Διασχολικού Εργαστηρίου" 
+                  className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-full border-2 border-[#e5c17b] shadow-2xl object-cover ring-4 ring-[#c8963e]/25 group-hover:scale-105 transition duration-300"
+                />
               </div>
-              <p className="text-sm sm:text-base text-slate-200 mt-2 max-w-2xl font-serif drop-shadow-[0_1px_5px_rgba(0,0,0,0.9)]">
-                {language === 'en' 
-                  ? '«Islands in Network: Thassos & Crete in the Ottoman Mediterranean of Muhammad Ali (19th Century)»' 
-                  : '«Νησιά σε Δίκτυο: Θάσος & Κρήτη στην Οθωμανική Μεσόγειο του Μεχμέτ Αλή (19ος Αιώνας)»'}
-              </p>
+
+              {/* Hero Text & CTAs */}
+              <div className="flex-1 space-y-3.5">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-[#c8963e]/20 border border-[#e5c17b]/40 rounded-full text-[#f8eed8] font-semibold text-xs tracking-wider uppercase backdrop-blur-sm">
+                  <Anchor className="w-3.5 h-3.5 text-[#e5c17b]" />
+                  <span>
+                    {language === 'en'
+                      ? 'Thassos ⟷ Crete • Academic Year 2026 – 2027'
+                      : 'Θάσος ⟷ Κρήτη • Σχολικό Έτος 2026 – 2027'}
+                  </span>
+                  <ChaniaLighthouseIcon className="w-3.5 h-3.5 text-[#e5c17b]" />
+                </div>
+
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-white tracking-tight leading-[1.12] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
+                  {t.labTitle}
+                </h1>
+
+                <p className="text-lg sm:text-xl text-[#f8eed8]/95 max-w-3xl font-serif italic leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">
+                  {language === 'en' 
+                    ? '«Islands in Network: Thassos & Crete in the Ottoman Mediterranean of Muhammad Ali (19th Century)»' 
+                    : '«Νησιά σε Δίκτυο: Θάσος & Κρήτη στην Οθωμανική Μεσόγειο του Μεχμέτ Αλή (19ος Αιώνας)»'}
+                </p>
+
+                {/* Primary Hero CTAs */}
+                <div className="pt-3 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                  <button
+                    onClick={() => setCurrentTab('map')}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#d4a853] hover:bg-[#e5c17b] text-[#08162c] font-bold text-xs sm:text-sm shadow-lg shadow-[#c8963e]/25 hover:-translate-y-0.5 transition-all cursor-pointer"
+                  >
+                    <MapIcon className="w-4 h-4" />
+                    <span>{language === 'en' ? 'Explore Interactive Map' : 'Εξερεύνηση Χάρτη'}</span>
+                  </button>
+
+                  <button
+                    onClick={() => setCurrentTab('timeline')}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs sm:text-sm backdrop-blur-sm hover:-translate-y-0.5 transition-all cursor-pointer"
+                  >
+                    <BookOpen className="w-4 h-4 text-[#e5c17b]" />
+                    <span>{language === 'en' ? 'Historical Timeline' : 'Ιστορικό Χρονολόγιο'}</span>
+                  </button>
+
+                  <button
+                    onClick={() => setIsNarratorOpen(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#102a4c]/90 hover:bg-[#15355c] text-[#f8eed8] border border-[#d4a853]/50 font-semibold text-xs sm:text-sm shadow-md hover:-translate-y-0.5 transition-all cursor-pointer"
+                  >
+                    <div className="w-6 h-6 rounded-full overflow-hidden border border-[#e5c17b] shrink-0">
+                      <Traveler19thAvatar className="w-full h-full object-cover" showBorder={false} />
+                    </div>
+                    <span>{language === 'en' ? 'Listen to the Narrator' : 'Άκου τον Ψηφιακό Αφηγητή'}</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Decorative Wave Divider Transition to Light Content */}
-        <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none">
-          <svg 
-            className="relative block w-full h-6 sm:h-9" 
-            data-name="Layer 1" 
-            xmlns="http://www.w3.org/2000/svg" 
-            viewBox="0 0 1200 120" 
-            preserveAspectRatio="none"
-          >
-            <path 
-              d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,121.31,192,108.79,235.8,99.78,278.43,76.54,321.39,56.44Z" 
-              fill="#f0f6fa"
-            ></path>
-          </svg>
-        </div>
-      </section>
+          {/* Decorative Wave Divider Transition to Warm Parchment Content */}
+          <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none">
+            <svg 
+              className="relative block w-full h-7 sm:h-10" 
+              data-name="Layer 1" 
+              xmlns="http://www.w3.org/2000/svg" 
+              viewBox="0 0 1200 120" 
+              preserveAspectRatio="none"
+            >
+              <path 
+                d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,121.31,192,108.79,235.8,99.78,278.43,76.54,321.39,56.44Z" 
+                fill="#faf7f2"
+              ></path>
+            </svg>
+          </div>
+        </section>
+      ) : (
+        <section className="no-print bg-gradient-to-r from-[#0b1d3a] via-[#102a4c] to-[#0b1d3a] text-white border-b border-[#c8963e]/30 px-4 py-3.5 shadow-sm">
+          <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#d4a853]/20 border border-[#d4a853]/40 text-[#f8eed8] font-bold">
+                <activeNavItem.icon className="w-3.5 h-3.5 text-[#e5c17b]" />
+                <span>{activeNavItem.label}</span>
+              </span>
+              <span className="text-slate-300 hidden sm:inline">{activeNavItem.desc}</span>
+            </div>
+            <div className="flex items-center gap-2 text-[#e5c17b]/90 font-medium">
+              <Anchor className="w-3.5 h-3.5" />
+              <span>{language === 'en' ? 'Thassos ⟷ Chania • 19th c.' : 'Θάσος ⟷ Χανιά • 19ος αι.'}</span>
+              <ChaniaLighthouseIcon className="w-3.5 h-3.5" />
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Main Content Area */}
-      <main className="flex-1">
+      <main key={currentTab} className="flex-1 animate-fadeIn">
         {currentTab === 'identity' && (
           <ProjectIdentityView 
             teams={teams}
@@ -548,7 +643,7 @@ export function App() {
       {showScrollTop && (
         <button
           onClick={scrollToTop}
-          className="no-print fixed bottom-6 right-6 z-30 p-3 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-amber-300"
+          className="no-print fixed bottom-6 right-6 z-30 p-3 rounded-full bg-[#d4a853] hover:bg-[#e5c17b] text-[#08162c] shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-[#d4a853]/40"
           title="Επιστροφή στην κορυφή"
           aria-label="Επιστροφή στην κορυφή"
         >
@@ -556,23 +651,23 @@ export function App() {
         </button>
       )}
 
-      {/* Rich Multi-Column Footer */}
-      <footer className="no-print bg-slate-900 text-slate-300 border-t border-slate-800 pt-12 pb-8 text-xs">
+      {/* Rich Multi-Column Footer — Aegean Navy & Brass */}
+      <footer className="no-print bg-[#08162c] text-slate-300 border-t-2 border-[#c8963e]/40 pt-12 pb-8 text-xs">
         <div className="max-w-6xl mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-slate-800">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
             {/* Identity Column */}
             <div className="md:col-span-5 space-y-3">
               <div className="flex items-center gap-3">
                 <img 
                   src="/logo.jpg" 
                   alt="Logo" 
-                  className="w-10 h-10 rounded-full border border-amber-400 object-cover"
+                  className="w-11 h-11 rounded-full border-2 border-[#d4a853] object-cover shadow-md"
                 />
                 <div>
-                  <span className="font-serif font-bold text-white text-base block tracking-tight">
+                  <span className="font-serif font-bold text-white text-lg block tracking-tight leading-tight">
                     {t.labTitle}
                   </span>
-                  <span className="text-[11px] text-amber-400">
+                  <span className="text-[11px] text-[#e5c17b] font-medium">
                     Θάσος & Κρήτη στην Οθωμανική Μεσόγειο ({t.centuryBadge})
                   </span>
                 </div>
@@ -584,7 +679,7 @@ export function App() {
 
             {/* Quick Navigation Column */}
             <div className="md:col-span-3 space-y-2.5">
-              <span className="text-white font-bold text-xs uppercase tracking-wider block mb-3">
+              <span className="text-[#e5c17b] font-bold text-[11px] uppercase tracking-widest block mb-3">
                 ΠΛΟΗΓΗΣΗ
               </span>
               <ul className="space-y-2">
@@ -594,9 +689,9 @@ export function App() {
                       setCurrentTab('identity');
                       scrollToTop();
                     }}
-                    className="hover:text-amber-400 transition flex items-center gap-2"
+                    className="hover:text-[#e5c17b] transition flex items-center gap-2"
                   >
-                    <span className="text-amber-400">•</span>
+                    <span className="text-[#d4a853]">•</span>
                     <span>Ταυτότητα Έργου</span>
                   </button>
                 </li>
@@ -607,9 +702,9 @@ export function App() {
                         setCurrentTab(item.id);
                         scrollToTop();
                       }}
-                      className="hover:text-amber-400 transition flex items-center gap-2"
+                      className="hover:text-[#e5c17b] transition flex items-center gap-2"
                     >
-                      <span className="text-amber-400">•</span>
+                      <span className="text-[#d4a853]">•</span>
                       <span>{item.label}</span>
                     </button>
                   </li>
@@ -620,9 +715,9 @@ export function App() {
                       setIsGuideOpen(true);
                       scrollToTop();
                     }}
-                    className="hover:text-amber-400 transition flex items-center gap-2 text-amber-300 font-medium"
+                    className="hover:text-white transition flex items-center gap-2 text-[#e5c17b] font-semibold"
                   >
-                    <span className="text-amber-400">★</span>
+                    <span className="text-[#d4a853]">★</span>
                     <span>Εγχειρίδιο Χρήσης (Οδηγός)</span>
                   </button>
                 </li>
@@ -631,21 +726,21 @@ export function App() {
 
             {/* Schools & Credits Column */}
             <div className="md:col-span-4 space-y-2.5">
-              <span className="text-white font-bold text-xs uppercase tracking-wider block mb-3">
+              <span className="text-[#e5c17b] font-bold text-[11px] uppercase tracking-widest block mb-3">
                 {t.footerSchoolsTitle}
               </span>
-              <div className="space-y-2 text-slate-400">
-                <div className="flex items-start gap-2">
-                  <Anchor className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+              <div className="space-y-3 text-slate-400">
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+                  <Anchor className="w-4 h-4 text-[#e5c17b] shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-slate-200 block">{t.prinosSchoolBadge}</strong>
+                    <strong className="text-slate-100 block">{t.prinosSchoolBadge}</strong>
                     <span className="text-[11px]">{t.footerPrinosDesc}</span>
                   </div>
                 </div>
-                <div className="flex items-start gap-2">
-                  <ChaniaLighthouseIcon className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+                  <ChaniaLighthouseIcon className="w-4 h-4 text-[#e5c17b] shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-slate-200 block">{t.chaniaSchoolBadge}</strong>
+                    <strong className="text-slate-100 block">{t.chaniaSchoolBadge}</strong>
                     <span className="text-[11px]">{t.footerChaniaDesc}</span>
                   </div>
                 </div>
@@ -654,25 +749,25 @@ export function App() {
           </div>
 
           {/* Bottom Bar */}
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-6 text-slate-400 text-xs border-t border-slate-800/80 mt-6">
-            <p className="text-slate-400 text-xs sm:text-sm">
+          <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-6 text-slate-400 text-xs mt-2">
+            <p className="text-slate-400 text-xs">
               {t.footerCopyright}
             </p>
 
-            {/* Developer Credit: Ανάπτυξη Ιστοσελίδας & Logo (Μεγάλο & Ευανάγνωστο) */}
-            <div className="flex items-center gap-4 px-4 py-2.5 rounded-2xl bg-slate-950/90 border border-slate-800 shadow-xl hover:border-amber-500/50 transition duration-300 group">
-              <span className="text-slate-200 font-serif font-bold text-sm sm:text-base tracking-wide">
+            {/* Developer Credit */}
+            <div className="flex items-center gap-3.5 px-4 py-2 rounded-2xl bg-[#0b1d3a] border border-[#c8963e]/30 shadow-lg hover:border-[#e5c17b]/60 transition duration-300 group">
+              <span className="text-[#f8eed8] font-serif font-bold text-sm tracking-wide">
                 Ανάπτυξη Ιστοσελίδας:
               </span>
               <img 
                 src="/anaskalli-logo.png" 
                 alt="ANASKALLI" 
-                className="h-20 sm:h-24 w-auto object-contain rounded-lg shadow-lg group-hover:scale-105 transition duration-300 border border-amber-400/30 ring-2 ring-amber-500/10"
+                className="h-14 sm:h-16 w-auto object-contain rounded-lg shadow-md group-hover:scale-105 transition duration-300 border border-[#d4a853]/30"
               />
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 text-xs font-medium">
+              <span className="px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 text-slate-300 text-xs font-medium">
                 {t.footerSafeBadge}
               </span>
             </div>

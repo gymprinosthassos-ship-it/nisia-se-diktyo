@@ -392,29 +392,96 @@ export const ProjectIdentityView: React.FC<ProjectIdentityViewProps> = ({ onNavi
         </div>
       )}
 
-      {/* Κεντρική Επικεφαλίδα Ταυτότητας */}
-      <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-amber-100/80 text-amber-950 border border-amber-300 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm">
-          <Sparkles className="w-3.5 h-3.5 text-amber-700" />
-          <span>{isEn ? 'LABORATORY IDENTITY & SCOPE' : 'ΤΑΥΤΟΤΗΤΑ & ΣΚΟΠΟΣ ΕΡΓΑΣΤΗΡΙΟΥ'}</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-slate-900 tracking-tight leading-tight">
-          {isEn ? 'Inter-School Digital Local History Lab' : 'Διασχολικό Εργαστήριο Ψηφιακής Τοπικής Ιστορίας'}
-        </h1>
-        <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto font-serif italic">
-          {isEn 
-            ? '«ISLANDS IN NETWORK: Thassos & Crete in the Ottoman Mediterranean of Muhammad Ali (19th Century)»' 
-            : '«ΝΗΣΙΑ ΣΕ ΔΙΚΤΥΟ: Θάσος & Κρήτη στην Οθωμανική Μεσόγειο του Μεχμέτ Αλή (19ος Αιώνας)»'}
-        </p>
-
-        {/* Αναλυτική Περιγραφή Ταυτότητας Έργου */}
-        <div className="max-w-4xl mx-auto mt-6 bg-gradient-to-br from-amber-50/70 via-white to-amber-50/40 border border-amber-200/90 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed font-serif text-justify">
-          <div className="flex items-center gap-2 pb-3 border-b border-amber-200/60 justify-center sm:justify-start">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-            <h2 className="text-lg sm:text-xl font-bold font-serif text-slate-900 tracking-tight">
-              {isEn ? 'Project Identity & Overview' : 'Η ταυτότητα του έργου'}
-            </h2>
+      {/* Λωρίδα Γρήγορης Επισκόπησης (Museum Highlights Strip) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 -mt-2">
+        <div className="museum-card rounded-2xl p-4 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-[#0b1d3a] text-[#e5c17b] flex items-center justify-center shrink-0 shadow-sm">
+            <Anchor className="w-5 h-5" />
           </div>
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#855c1f]">
+              {isEn ? '2 Partner Islands' : '2 Νησιά σε Διάλογο'}
+            </div>
+            <div className="text-sm sm:text-base font-serif font-bold text-[#0b1d3a] truncate">
+              {isEn ? 'Thassos ⟷ Crete' : 'Θάσος ⟷ Κρήτη'}
+            </div>
+          </div>
+        </div>
+
+        <div className="museum-card rounded-2xl p-4 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-[#0b1d3a] text-[#e5c17b] flex items-center justify-center shrink-0 shadow-sm">
+            <ScrollText className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#855c1f]">
+              {isEn ? 'Historical Era' : 'Ιστορική Περίοδος'}
+            </div>
+            <div className="text-sm sm:text-base font-serif font-bold text-[#0b1d3a] truncate">
+              {isEn ? '19th c. Mediterranean' : '19ος αι. • Μεχμέτ Αλή'}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onNavigateToTab('map')}
+          className="museum-card rounded-2xl p-4 flex items-center gap-3.5 text-left hover:-translate-y-0.5 cursor-pointer group"
+        >
+          <div className="w-11 h-11 rounded-xl bg-[#d4a853] text-[#08162c] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition">
+            <Globe className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#855c1f]">
+              {isEn ? 'Maritime Atlas' : 'Θαλάσσιος Άτλας'}
+            </div>
+            <div className="text-sm sm:text-base font-serif font-bold text-[#0b1d3a] group-hover:text-[#a9792b] transition truncate">
+              {isEn ? 'Interactive Map →' : 'Διαδραστικός Χάρτης →'}
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigateToTab('timeline')}
+          className="museum-card rounded-2xl p-4 flex items-center gap-3.5 text-left hover:-translate-y-0.5 cursor-pointer group"
+        >
+          <div className="w-11 h-11 rounded-xl bg-[#102a4c] text-[#e5c17b] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition">
+            <BookOpen className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#855c1f]">
+              {isEn ? 'Chronicle' : 'Χρονικό Τεκμηρίων'}
+            </div>
+            <div className="text-sm sm:text-base font-serif font-bold text-[#0b1d3a] group-hover:text-[#a9792b] transition truncate">
+              {isEn ? 'Timeline View →' : 'Ιστορικό Χρονολόγιο →'}
+            </div>
+          </div>
+        </button>
+      </div>
+
+      {/* Αναλυτική Περιγραφή Ταυτότητας Έργου — Εκδοτικό Πλαίσιο */}
+      <div className="museum-card max-w-5xl mx-auto rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0b1d3a] via-[#d4a853] to-[#0b1d3a]" />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-[#e5dac7]">
+          <div className="flex items-center gap-3">
+            <span className="w-9 h-9 rounded-xl bg-[#0b1d3a] text-[#e5c17b] flex items-center justify-center shadow-sm">
+              <Sparkles className="w-4 h-4" />
+            </span>
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#a9792b] block">
+                {isEn ? 'PROJECT MANIFESTO' : 'ΤΑΥΤΟΤΗΤΑ & ΣΚΟΠΟΣ ΕΡΓΑΣΤΗΡΙΟΥ'}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#0b1d3a] tracking-tight leading-tight">
+                {isEn ? 'Project Identity & Overview' : 'Η ταυτότητα του έργου'}
+              </h2>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f8eed8] text-[#855c1f] border border-[#e5c17b]/60 text-xs font-semibold self-start sm:self-center">
+            <span>2026 – 2027</span>
+          </span>
+        </div>
+
+        <div className="space-y-4 text-slate-700 text-base sm:text-[18px] leading-[1.8] font-serif text-justify">
           <p>
             {isEn 
               ? 'The Inter-School Digital Local History Lab, bringing together the student history research teams of the Junior High School of Prinos, Thassos, and the 3rd Senior High School of Chania, Crete, implements during the 2026–2027 academic year the digital humanities project entitled "Islands in Network – Thassos and Crete in the Ottoman Mediterranean of Muhammad Ali (19th c.)".'
@@ -435,52 +502,52 @@ export const ProjectIdentityView: React.FC<ProjectIdentityViewProps> = ({ onNavi
               ? 'Both school teams conduct localized research on their own islands, exchange historical findings, and collaborate to build a shared interactive platform showcasing student investigations, digitized archives, and creative digital outputs.'
               : 'Οι δύο σχολικές ομάδες εργάζονται στον δικό τους τόπο, ανταλλάσσουν ιστορικά ευρήματα και συνεργάζονται για τη δημιουργία ενός κοινού διαδραστικού ιστοτόπου, στον οποίο παρουσιάζονται τα αποτελέσματα της έρευνας και οι ψηφιακές δημιουργίες των μαθητών.'}
           </p>
-          <p className="font-semibold text-slate-900 italic pt-2 border-t border-amber-200/50">
+          <blockquote className="mt-6 pl-5 py-3 pr-4 border-l-4 border-[#d4a853] bg-[#faf4e8]/80 rounded-r-2xl font-semibold text-[#0b1d3a] italic text-base sm:text-[19px]">
             {isEn
               ? 'Local island history meets the grand narrative of the Mediterranean, forged through cross-school collaboration, rigorous historical inquiry, and creative digital technologies.'
               : 'Η τοπική ιστορία συναντά τη μεγάλη ιστορία της Μεσογείου, μέσα από τη συνεργασία, την ιστορική έρευνα και τη δημιουργική αξιοποίηση των ψηφιακών τεχνολογιών.'}
-          </p>
+          </blockquote>
         </div>
       </div>
 
       {/* ============================================================== */}
       {/* ΜΕΡΟΣ 1: ΤΑΥΤΟΤΗΤΑ ΕΡΓΟΥ & ΣΥΝΕΡΓΑΖΟΜΕΝΑ ΣΧΟΛΕΙΑ */}
       {/* ============================================================== */}
-      <div className="rounded-3xl border-2 border-slate-200/90 bg-white overflow-hidden shadow-sm transition-all hover:border-amber-400">
+      <div className="museum-card rounded-3xl overflow-hidden">
         <button
           onClick={() => toggleSection('part1')}
-          className="w-full text-left p-5 sm:p-6 bg-gradient-to-r from-amber-50/70 via-white to-amber-50/30 hover:bg-amber-100/50 transition flex items-center justify-between gap-4 select-none cursor-pointer"
+          className="w-full text-left p-5 sm:p-6 bg-gradient-to-r from-[#faf4e8]/80 via-white to-white hover:from-[#f6ebd8]/80 transition flex items-center justify-between gap-4 select-none cursor-pointer"
         >
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 font-black text-lg flex items-center justify-center shrink-0 shadow-md">
+            <div className="w-12 h-12 rounded-2xl bg-[#0b1d3a] text-[#e5c17b] border border-[#d4a853]/50 font-serif font-bold text-xl flex items-center justify-center shrink-0 shadow-md">
               01
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider border border-amber-500/30">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#f8eed8] text-[#855c1f] text-[10px] font-bold uppercase tracking-wider border border-[#e5c17b]/60">
                   {isEn ? 'PART 1' : 'ΜΕΡΟΣ 1'}
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-slate-500 font-medium">
                   {isEn ? 'Junior High School of Prinos, Thassos & 3rd Senior High School of Chania' : 'Γυμνάσιο Πρίνου Θάσου & 3ο ΓΕΛ Χανίων'}
                 </span>
               </div>
-              <h2 className="text-lg sm:text-2xl font-serif font-bold text-slate-900 leading-snug">
+              <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0b1d3a] leading-snug">
                 {isEn ? 'Project Identity & Partner Schools' : 'Ταυτότητα Έργου & Συνεργαζόμενα Σχολεία'}
               </h2>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className={`px-4 py-2 rounded-2xl flex items-center gap-2 font-bold text-xs sm:text-sm transition-all shadow-sm ${
+            <div className={`px-4 py-2 rounded-xl flex items-center gap-2 font-semibold text-xs sm:text-sm transition-all shadow-sm ${
               openSections.part1
-                ? 'bg-amber-500 text-slate-950 ring-2 ring-amber-400'
-                : 'bg-amber-100 text-amber-950 border border-amber-300 hover:bg-amber-200'
+                ? 'bg-[#0b1d3a] text-[#e5c17b] ring-2 ring-[#d4a853]/50'
+                : 'bg-[#f8eed8] text-[#0b1d3a] border border-[#e5c17b]/70 hover:bg-[#efd9ad]'
             }`}>
               <span>{openSections.part1 ? (isEn ? "Collapse" : "Σύμπτυξη") : (isEn ? "Expand" : "Ανάπτυξη")}</span>
               {openSections.part1 ? (
-                <ChevronUp className="w-5 h-5 text-slate-950 stroke-[2.5]" />
+                <ChevronUp className="w-4 h-4 text-[#e5c17b] stroke-[2.5]" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-amber-900 stroke-[2.5] animate-bounce" />
+                <ChevronDown className="w-4 h-4 text-[#855c1f] stroke-[2.5]" />
               )}
             </div>
           </div>
@@ -597,41 +664,41 @@ export const ProjectIdentityView: React.FC<ProjectIdentityViewProps> = ({ onNavi
       {/* ============================================================== */}
       {/* ΜΕΡΟΣ 2: ΤΑ ΤΡΙΑ ΣΤΑΔΙΑ ΤΗΣ ΕΡΕΥΝΗΤΙΚΗΣ ΔΙΑΔΙΚΑΣΙΑΣ */}
       {/* ============================================================== */}
-      <div className="rounded-3xl border-2 border-slate-200/90 bg-white overflow-hidden shadow-sm transition-all hover:border-amber-400">
+      <div className="museum-card rounded-3xl overflow-hidden">
         <button
           onClick={() => toggleSection('part2')}
-          className="w-full text-left p-5 sm:p-6 bg-gradient-to-r from-amber-50/70 via-white to-amber-50/30 hover:bg-amber-100/50 transition flex items-center justify-between gap-4 select-none cursor-pointer"
+          className="w-full text-left p-5 sm:p-6 bg-gradient-to-r from-[#faf4e8]/80 via-white to-white hover:from-[#f6ebd8]/80 transition flex items-center justify-between gap-4 select-none cursor-pointer"
         >
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 font-black text-lg flex items-center justify-center shrink-0 shadow-md">
+            <div className="w-12 h-12 rounded-2xl bg-[#0b1d3a] text-[#e5c17b] border border-[#d4a853]/50 font-serif font-bold text-xl flex items-center justify-center shrink-0 shadow-md">
               02
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider border border-amber-500/30">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#f8eed8] text-[#855c1f] text-[10px] font-bold uppercase tracking-wider border border-[#e5c17b]/60">
                   {isEn ? 'PART 2' : 'ΜΕΡΟΣ 2'}
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-slate-500 font-medium">
                   {isEn ? 'Methodology, Local Inquiry & Digital Hub' : 'Μεθοδολογία, Τοπική Έρευνα & Ψηφιακός Κόμβος'}
                 </span>
               </div>
-              <h2 className="text-lg sm:text-2xl font-serif font-bold text-slate-900 leading-snug">
+              <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0b1d3a] leading-snug">
                 {isEn ? "The Three Stages of the Research Process" : "Τα Τρία Στάδια της Ερευνητικής Διαδικασίας"}
               </h2>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className={`px-4 py-2 rounded-2xl flex items-center gap-2 font-bold text-xs sm:text-sm transition-all shadow-sm ${
+            <div className={`px-4 py-2 rounded-xl flex items-center gap-2 font-semibold text-xs sm:text-sm transition-all shadow-sm ${
               openSections.part2
-                ? 'bg-amber-500 text-slate-950 ring-2 ring-amber-400'
-                : 'bg-amber-100 text-amber-950 border border-amber-300 hover:bg-amber-200'
+                ? 'bg-[#0b1d3a] text-[#e5c17b] ring-2 ring-[#d4a853]/50'
+                : 'bg-[#f8eed8] text-[#0b1d3a] border border-[#e5c17b]/70 hover:bg-[#efd9ad]'
             }`}>
               <span>{openSections.part2 ? (isEn ? "Collapse" : "Σύμπτυξη") : (isEn ? "Expand" : "Ανάπτυξη")}</span>
               {openSections.part2 ? (
-                <ChevronUp className="w-5 h-5 text-slate-950 stroke-[2.5]" />
+                <ChevronUp className="w-4 h-4 text-[#e5c17b] stroke-[2.5]" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-amber-900 stroke-[2.5] animate-bounce" />
+                <ChevronDown className="w-4 h-4 text-[#855c1f] stroke-[2.5]" />
               )}
             </div>
           </div>
@@ -828,41 +895,41 @@ export const ProjectIdentityView: React.FC<ProjectIdentityViewProps> = ({ onNavi
       {/* ============================================================== */}
       {/* ΜΕΡΟΣ 3: ΕΚΠΑΙΔΕΥΤΙΚΟΙ & ΜΑΘΗΤΙΚΕΣ ΟΜΑΔΕΣ ΕΡΓΑΣΙΑΣ */}
       {/* ============================================================== */}
-      <div className="rounded-3xl border-2 border-slate-200/90 bg-white overflow-hidden shadow-sm transition-all hover:border-amber-400">
+      <div className="museum-card rounded-3xl overflow-hidden">
         <button
           onClick={() => toggleSection('part3')}
-          className="w-full text-left p-5 sm:p-6 bg-gradient-to-r from-amber-50/70 via-white to-amber-50/30 hover:bg-amber-100/50 transition flex items-center justify-between gap-4 select-none cursor-pointer"
+          className="w-full text-left p-5 sm:p-6 bg-gradient-to-r from-[#faf4e8]/80 via-white to-white hover:from-[#f6ebd8]/80 transition flex items-center justify-between gap-4 select-none cursor-pointer"
         >
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 font-black text-lg flex items-center justify-center shrink-0 shadow-md">
+            <div className="w-12 h-12 rounded-2xl bg-[#0b1d3a] text-[#e5c17b] border border-[#d4a853]/50 font-serif font-bold text-xl flex items-center justify-center shrink-0 shadow-md">
               03
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider border border-amber-500/30">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#f8eed8] text-[#855c1f] text-[10px] font-bold uppercase tracking-wider border border-[#e5c17b]/60">
                   {isEn ? 'PART 3' : 'ΜΕΡΟΣ 3'}
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-slate-500 font-medium">
                   {isEn ? 'Thassos (Left) & Chania (Right) • Wings A & B • Names & Teams' : 'Θάσος (Αριστερά) & Χανιά (Δεξιά) • Πτέρυγες Α & Β • Ονόματα & Ομάδες'}
                 </span>
               </div>
-              <h2 className="text-lg sm:text-2xl font-serif font-bold text-slate-900 leading-snug">
+              <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#0b1d3a] leading-snug">
                 {isEn ? 'Supervising Teachers & Student Research Teams' : 'Καθηγητές & Μαθητικές Ομάδες Εργασίας'}
               </h2>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className={`px-4 py-2 rounded-2xl flex items-center gap-2 font-bold text-xs sm:text-sm transition-all shadow-sm ${
+            <div className={`px-4 py-2 rounded-xl flex items-center gap-2 font-semibold text-xs sm:text-sm transition-all shadow-sm ${
               openSections.part3
-                ? 'bg-amber-500 text-slate-950 ring-2 ring-amber-400'
-                : 'bg-amber-100 text-amber-950 border border-amber-300 hover:bg-amber-200'
+                ? 'bg-[#0b1d3a] text-[#e5c17b] ring-2 ring-[#d4a853]/50'
+                : 'bg-[#f8eed8] text-[#0b1d3a] border border-[#e5c17b]/70 hover:bg-[#efd9ad]'
             }`}>
               <span>{openSections.part3 ? (isEn ? "Collapse" : "Σύμπτυξη") : (isEn ? "Expand" : "Ανάπτυξη")}</span>
               {openSections.part3 ? (
-                <ChevronUp className="w-5 h-5 text-slate-950 stroke-[2.5]" />
+                <ChevronUp className="w-4 h-4 text-[#e5c17b] stroke-[2.5]" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-amber-900 stroke-[2.5] animate-bounce" />
+                <ChevronDown className="w-4 h-4 text-[#855c1f] stroke-[2.5]" />
               )}
             </div>
           </div>

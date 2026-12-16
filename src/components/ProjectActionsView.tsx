@@ -562,16 +562,16 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
       )}
 
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#e5dac7] pb-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-blue-100/80 text-blue-950 border border-blue-300 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm">
-            <CalendarDays className="w-3.5 h-3.5 text-blue-700" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-[#eef4fa] text-[#102a4c] border border-[#b0cae6] rounded-full text-xs font-bold uppercase tracking-wider shadow-sm">
+            <CalendarDays className="w-3.5 h-3.5 text-[#1c4678]" />
             <span>{isEn ? 'FIELDWORK & ACTIVITIES CHRONICLE (2026–2027)' : 'ΗΜΕΡΟΛΟΓΙΟ ΠΕΔΙΟΥ & ΣΧΟΛΙΚΩΝ ΔΡΑΣΕΩΝ (2026–2027)'}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-slate-900 tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#0b1d3a] tracking-tight">
             {isEn ? 'Our Actions' : 'Οι Δράσεις μας'}
           </h1>
-          <p className="text-sm text-slate-600 max-w-2xl font-serif">
+          <p className="text-sm sm:text-base text-slate-600 max-w-2xl font-serif">
             {isEn
               ? 'Chronicle of educational visits, interviews, inter-school teleconferences, archival workshops, and events carried out by our student teams.'
               : 'Το ζωντανό χρονικό των εκπαιδευτικών επισκέψεων, συνεντεύξεων, διασχολικών τηλεδιασκέψεων, εργαστηρίων και εκδηλώσεων των μαθητικών μας ομάδων.'}
@@ -583,15 +583,15 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
             resetForm();
             setIsAddModalOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-black text-sm shadow-md hover:shadow-lg transition shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0b1d3a] hover:bg-[#102a4c] text-[#e5c17b] border border-[#d4a853]/50 font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition shrink-0 cursor-pointer"
         >
-          <Plus className="w-4 h-4 stroke-[3]" />
+          <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>{isEn ? 'Add New Action' : 'Προσθήκη Νέας Δράσης'}</span>
         </button>
       </div>
 
       {/* Filters & Search Toolbar */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-4">
+      <div className="museum-card rounded-3xl p-4 sm:p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           {/* Search */}
           <div className="md:col-span-5 relative">
@@ -758,7 +758,7 @@ export const ProjectActionsView: React.FC<ProjectActionsViewProps> = ({ language
                 </div>
 
                 {/* Right Action Card */}
-                <div className="flex-1 bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-amber-400 transition-all duration-300 overflow-hidden flex flex-col sm:flex-row">
+                <div className="museum-card flex-1 rounded-3xl overflow-hidden flex flex-col sm:flex-row hover:-translate-y-0.5">
                   {/* Optional Thumbnail */}
                   {firstPhoto && (
                     <div className="sm:w-52 h-44 sm:h-auto shrink-0 bg-slate-900 overflow-hidden relative">

@@ -5,37 +5,67 @@
 @tailwind utilities;
 
 @layer base {
-  *, ::before, ::after {
-    font-family: 'EB Garamond', 'Literata', Georgia, serif;
-  }
   html {
     scroll-behavior: smooth;
-    font-family: 'EB Garamond', 'Literata', Georgia, serif;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   }
   body {
-    @apply bg-[#f0f6fa] text-slate-900 antialiased;
+    background-color: #faf7f2;
+    background-image:
+      radial-gradient(circle at 12% 0%, rgba(212, 168, 83, 0.08) 0%, transparent 45%),
+      radial-gradient(circle at 88% 12%, rgba(28, 70, 120, 0.06) 0%, transparent 45%);
+    @apply text-slate-900 antialiased;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 1rem;
+  }
+  h1, h2, h3, .font-serif {
     font-family: 'EB Garamond', 'Literata', Georgia, serif;
-    font-size: 1.05rem;
-    letter-spacing: 0.01em;
   }
-  h1, h2, h3, h4, h5, h6, .font-serif {
-    font-family: 'EB Garamond', 'Literata', Georgia, serif !important;
+}
+
+/* Smooth fade-in animation for tab switches & accordions */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
-  p, span, a, button, input, select, textarea, label {
-    font-family: 'EB Garamond', 'Literata', Georgia, serif;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
+}
+
+.animate-fadeIn {
+  animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Museum Card Elevation */
+.museum-card {
+  background-color: rgba(255, 253, 249, 0.96);
+  border: 1px solid #e5dac7;
+  box-shadow:
+    0 4px 20px -6px rgba(11, 29, 58, 0.07),
+    0 2px 6px -2px rgba(133, 92, 31, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.museum-card:hover {
+  border-color: #d4a853;
+  box-shadow:
+    0 14px 32px -10px rgba(11, 29, 58, 0.12),
+    0 4px 12px -4px rgba(200, 150, 62, 0.14);
 }
 
 /* Soft & Discreet Historical Parchment Background for Document Modals / Popups */
 .parchment-modal-bg {
   background-color: #faf6ee !important;
-  background-image: 
+  background-image:
     radial-gradient(ellipse at 15% 15%, rgba(255, 255, 255, 0.85) 0%, transparent 60%),
     radial-gradient(ellipse at 85% 85%, rgba(217, 198, 165, 0.22) 0%, transparent 60%),
     linear-gradient(180deg, #fdfbf7 0%, #faf4e8 45%, #f4ece0 100%) !important;
   border: 1.5px solid #dcd1be !important;
-  box-shadow: 
-    0 25px 45px -12px rgba(45, 25, 10, 0.22),
+  box-shadow:
+    0 25px 45px -12px rgba(11, 29, 58, 0.22),
     0 12px 20px -6px rgba(45, 25, 10, 0.12),
     inset 0 0 50px rgba(190, 155, 105, 0.08) !important;
 }
@@ -56,8 +86,8 @@
   background-image: linear-gradient(180deg, #fdfbf7 0%, #f6eee0 100%) !important;
   border: 1.5px solid #cbb89b !important;
   border-radius: 14px !important;
-  box-shadow: 0 12px 28px rgba(45, 22, 5, 0.25) !important;
-  color: #2b1d0c !important;
+  box-shadow: 0 12px 28px rgba(11, 29, 58, 0.22) !important;
+  color: #1f1b16 !important;
   font-family: 'EB Garamond', Georgia, serif !important;
 }
 
@@ -65,20 +95,20 @@
   background: #f6eee0 !important;
 }
 
-/* Custom subtle scrollbar */
+/* Custom subtle warm scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f3ece0;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #c8b89d;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #a9792b;
 }
 
 /* 18th-Century Cartographic Map Marker Animations */

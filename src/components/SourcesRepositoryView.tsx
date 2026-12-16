@@ -463,16 +463,16 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
       )}
 
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#e5dac7] pb-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-amber-100/80 text-amber-950 border border-amber-300 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm">
-            <Archive className="w-3.5 h-3.5 text-amber-700" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-[#f8eed8] text-[#855c1f] border border-[#e5c17b]/70 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm">
+            <Archive className="w-3.5 h-3.5 text-[#a9792b]" />
             <span>{isEn ? 'DIGITAL ARCHIVAL REPOSITORY' : 'ΨΗΦΙΑΚΟ ΑΠΟΘΕΤΗΡΙΟ ΤΕΚΜΗΡΙΩΝ'}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-slate-900 tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#0b1d3a] tracking-tight">
             {isEn ? 'Our Sources' : 'Οι Πηγές μας'}
           </h1>
-          <p className="text-sm text-slate-600 max-w-2xl font-serif">
+          <p className="text-sm sm:text-base text-slate-600 max-w-2xl font-serif">
             {isEn
               ? 'Primary archival documents, historical photographs, monuments, oral testimonies, and videos collected and documented by the student research teams of Thassos and Chania.'
               : 'Πρωτογενή αρχειακά έγγραφα, ιστορικές φωτογραφίες, μνημεία, προφορικές μαρτυρίες και βίντεο που συγκεντρώνουν και τεκμηριώνουν οι μαθητικές ομάδες της Θάσου και των Χανίων.'}
@@ -484,15 +484,15 @@ export const SourcesRepositoryView: React.FC<SourcesRepositoryViewProps> = ({ la
             resetForm();
             setIsAddModalOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-md hover:shadow-lg transition shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0b1d3a] hover:bg-[#102a4c] text-[#e5c17b] border border-[#d4a853]/50 font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition shrink-0 cursor-pointer"
         >
-          <Plus className="w-4 h-4 stroke-[3]" />
+          <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>{isEn ? 'Add New Source' : 'Προσθήκη Νέας Πηγής'}</span>
         </button>
       </div>
 
       {/* Filters & Search Toolbar */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-4">
+      <div className="museum-card rounded-3xl p-4 sm:p-5 space-y-4">
         {/* Top Row: Search + Sort + Island */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           {/* Search */}
