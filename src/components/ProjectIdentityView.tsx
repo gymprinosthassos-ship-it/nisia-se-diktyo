@@ -393,7 +393,7 @@ export const ProjectIdentityView: React.FC<ProjectIdentityViewProps> = ({ onNavi
       )}
 
       {/* Λωρίδα Γρήγορης Επισκόπησης (Museum Highlights Strip) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 -mt-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 -mt-2">
         <div className="museum-card rounded-2xl p-4 flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-[#0b1d3a] text-[#e5c17b] flex items-center justify-center shrink-0 shadow-sm">
             <Anchor className="w-5 h-5" />

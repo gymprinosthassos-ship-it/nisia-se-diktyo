@@ -72,7 +72,7 @@ const create18thCenturyMarker = (
         <path d="M22 13.5 C25.5 15 25.5 18.5 22 19.5 Z" fill="#fef08a" opacity="0.95" />
         <line x1="17.5" y1="14.5" x2="17.5" y2="21.5" />
         <path d="M17.5 15.5 C19.5 16.5 19.5 19 17.5 19.8 Z" fill="#fef08a" opacity="0.85" />
-        <path d="M14 26 C16 25 18 27 20 26 C22 25 24 27 26 26 C28 25 30 27" stroke="#93c5fd" stroke-width="1.2" />
+        <path d="M14 26 C16 25 18 27 20 26 C22 25 24 27 26 26 C28 25 29 27 30 26" stroke="#93c5fd" stroke-width="1.2" />
       </g>
     `;
   } else {
@@ -453,8 +453,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({ entries, languag
           <div className={`bg-slate-100 rounded-2xl overflow-hidden shadow-xl border border-slate-300 relative z-10 transition-all ${selectedEntry ? 'h-[520px] md:h-[620px]' : 'h-[500px] md:h-[580px]'}`}>
             
             <MapContainer
-              center={[37.5, 26.0]}
-              zoom={6}
+              center={[36.2, 26.8]}
+              zoom={5}
               scrollWheelZoom={true}
               className="w-full h-full"
             >

@@ -140,7 +140,7 @@ export const mockEntries: HistoricalEntry[] = [
         title: 'Ιστορική φωτογραφία του Αιγυπτιακού Φάρου Χανίων (τέλη 19ου αι.)',
         source_type: 'photograph',
         origin_holder: 'Ιστορικό Αρχείο Κρήτης (Χανιά)',
-        source_url: 'https://images.unsplash.com/photo-1548625361-073c6838a166?auto=format&fit=crop&w=800&q=80',
+        source_url: '/logo.jpg',
         licence_type: 'Δημόσιο Κτήμα',
         critique_notes: 'Αυθεντική απεικόνιση του λιμανιού και του φάρου πριν από τις νεότερες επεμβάσεις.',
         created_at: '2026-10-20T12:00:00Z'
