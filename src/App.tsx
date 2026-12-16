@@ -482,12 +482,12 @@ export function App() {
         <section className="no-print relative bg-[#08162c] text-white pt-12 pb-20 sm:pt-16 sm:pb-24 px-4 overflow-hidden">
           {/* Background Artwork Layer */}
           <div 
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-45 filter saturate-110 contrast-110 pointer-events-none scale-105"
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-55 filter saturate-110 contrast-110 pointer-events-none scale-105"
             style={{ backgroundImage: `url('/logo.jpg')` }}
           />
           {/* Rich Aegean Navy Gradient Overlays */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#08162c]/95 via-[#0b1d3a]/80 to-[#102a4c]/75 pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#08162c] via-transparent to-[#08162c]/55 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#08162c]/90 via-[#0b1d3a]/70 to-[#102a4c]/62 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#08162c]/95 via-transparent to-[#08162c]/45 pointer-events-none" />
 
           {/* Subtle Decorative Compass Rose SVG in Background */}
           <svg
@@ -517,19 +517,9 @@ export function App() {
                 />
               </div>
 
-              {/* Hero Text & CTAs */}
-              <div className="flex-1 space-y-3.5">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-[#c8963e]/20 border border-[#e5c17b]/40 rounded-full text-[#f8eed8] font-semibold text-xs tracking-wider uppercase backdrop-blur-sm">
-                  <Anchor className="w-3.5 h-3.5 text-[#e5c17b]" />
-                  <span>
-                    {language === 'en'
-                      ? 'Thassos ⟷ Crete • Academic Year 2026 – 2027'
-                      : 'Θάσος ⟷ Κρήτη • Σχολικό Έτος 2026 – 2027'}
-                  </span>
-                  <ChaniaLighthouseIcon className="w-3.5 h-3.5 text-[#e5c17b]" />
-                </div>
-
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-white tracking-tight leading-[1.12] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
+              {/* Hero Title & Subtitle */}
+              <div className="flex-1 space-y-3">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold text-white tracking-tight leading-[1.15] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
                   {t.labTitle}
                 </h1>
 
@@ -538,35 +528,6 @@ export function App() {
                     ? '«Islands in Network: Thassos & Crete in the Ottoman Mediterranean of Muhammad Ali (19th Century)»' 
                     : '«Νησιά σε Δίκτυο: Θάσος & Κρήτη στην Οθωμανική Μεσόγειο του Μεχμέτ Αλή (19ος Αιώνας)»'}
                 </p>
-
-                {/* Primary Hero CTAs */}
-                <div className="pt-3 flex flex-wrap items-center justify-center md:justify-start gap-3">
-                  <button
-                    onClick={() => setCurrentTab('map')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#d4a853] hover:bg-[#e5c17b] text-[#08162c] font-bold text-xs sm:text-sm shadow-lg shadow-[#c8963e]/25 hover:-translate-y-0.5 transition-all cursor-pointer"
-                  >
-                    <MapIcon className="w-4 h-4" />
-                    <span>{language === 'en' ? 'Explore Interactive Map' : 'Εξερεύνηση Χάρτη'}</span>
-                  </button>
-
-                  <button
-                    onClick={() => setCurrentTab('timeline')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs sm:text-sm backdrop-blur-sm hover:-translate-y-0.5 transition-all cursor-pointer"
-                  >
-                    <BookOpen className="w-4 h-4 text-[#e5c17b]" />
-                    <span>{language === 'en' ? 'Historical Timeline' : 'Ιστορικό Χρονολόγιο'}</span>
-                  </button>
-
-                  <button
-                    onClick={() => setIsNarratorOpen(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#102a4c]/90 hover:bg-[#15355c] text-[#f8eed8] border border-[#d4a853]/50 font-semibold text-xs sm:text-sm shadow-md hover:-translate-y-0.5 transition-all cursor-pointer"
-                  >
-                    <div className="w-6 h-6 rounded-full overflow-hidden border border-[#e5c17b] shrink-0">
-                      <Traveler19thAvatar className="w-full h-full object-cover" showBorder={false} />
-                    </div>
-                    <span>{language === 'en' ? 'Listen to the Narrator' : 'Άκου τον Ψηφιακό Αφηγητή'}</span>
-                  </button>
-                </div>
               </div>
             </div>
           </div>

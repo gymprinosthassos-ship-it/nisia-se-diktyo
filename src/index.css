@@ -18,8 +18,16 @@
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 1rem;
   }
-  h1, h2, h3, .font-serif {
+  h1, h2, h3, h4, .font-serif {
     font-family: 'EB Garamond', 'Literata', Georgia, serif;
+  }
+  main p:not(.text-xs):not(.text-\[11px\]):not(.text-\[10px\]),
+  blockquote,
+  .parchment-modal-bg p:not(.text-xs):not(.text-\[11px\]):not(.text-\[10px\]),
+  .leaflet-popup-content p {
+    font-family: 'EB Garamond', 'Literata', Georgia, serif;
+    font-size: 1.0625rem;
+    line-height: 1.65;
   }
 }
 
