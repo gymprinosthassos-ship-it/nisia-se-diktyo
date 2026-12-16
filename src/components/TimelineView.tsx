@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { translations, type Language } from '../data/translations';
 import type { HistoricalEntry } from '../types/database.types';
 import { SmartVideoEmbed } from './SmartVideoEmbed';
+import { formatArchivalCitation } from '../utils/citationFormatter';
 import { 
   Building, 
   Users, 
@@ -16,7 +17,11 @@ import {
   Printer, 
   Compass, 
   Anchor,
-  RotateCcw
+  RotateCcw,
+  Columns2,
+  GitBranch,
+  Copy,
+  Check
 } from 'lucide-react';
 
 interface TimelineViewProps {
@@ -30,8 +35,19 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ entries, language = 
   const [selectedSchool, setSelectedSchool] = useState<string>('all');
   const [selectedLocation, setSelectedLocation] = useState<'all' | 'thasos' | 'chania'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [viewMode, setViewMode] = useState<'timeline' | 'list'>('timeline');
+  const [viewMode, setViewMode] = useState<'timeline' | 'list' | 'compare'>('timeline');
   const [activeModalEntry, setActiveModalEntry] = useState<HistoricalEntry | null>(null);
+  const [copiedCitation, setCopiedCitation] = useState(false);
+
+  const handleCopyCitation = async (entry: HistoricalEntry) => {
+    try {
+      await navigator.clipboard.writeText(formatArchivalCitation(entry, language));
+      setCopiedCitation(true);
+      window.setTimeout(() => setCopiedCitation(false), 2000);
+    } catch {
+      // Clipboard fallback ignored
+    }
+  };
 
   // Εξαγωγή μοναδικών περιόδων και σχολείων για τα dropdown φίλτρα
   const periods = useMemo(() => {
@@ -66,6 +82,25 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ entries, language = 
       })
       .sort((a, b) => a.year_numeric - b.year_numeric);
   }, [entries, selectedPeriod, selectedSchool, selectedLocation, searchQuery]);
+
+  const thasosCompareEntries = useMemo(
+    () =>
+      filteredEntries.filter(
+        e => e.location_tag === 'thasos' || e.school_id === 'school-prinos'
+      ),
+    [filteredEntries]
+  );
+
+  const creteCompareEntries = useMemo(
+    () =>
+      filteredEntries.filter(
+        e =>
+          e.location_tag === 'chania' ||
+          e.location_tag === 'crete' ||
+          e.school_id === 'school-chania'
+      ),
+    [filteredEntries]
+  );
 
   const handlePrint = () => {
     window.print();
@@ -190,21 +225,31 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ entries, language = 
               <span className="hidden sm:inline">{t.printTimelineBtn}</span>
             </button>
 
-            {/* Εναλλαγή Προβολής (Timeline vs List) */}
+            {/* Εναλλαγή Προβολής (Timeline vs List vs Compare) */}
             <div className="flex border border-slate-200 rounded-xl overflow-hidden ml-auto shadow-sm">
               <button
                 onClick={() => setViewMode('timeline')}
                 className={`p-2 transition ${viewMode === 'timeline' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}`}
-                title="Προβολή Χρονολογίου"
+                title={language === 'en' ? 'Timeline View' : 'Προβολή Χρονολογίου'}
               >
                 <AlignCenter className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setViewMode('list')}
                 className={`p-2 transition ${viewMode === 'list' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'}`}
-                title="Προβολή Λίστας"
+                title={language === 'en' ? 'List View' : 'Προβολή Λίστας'}
               >
                 <List className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setViewMode('compare')}
+                className={`px-2.5 py-2 transition flex items-center gap-1 text-xs ${viewMode === 'compare' ? 'bg-[#0b1d3a] text-[#e5c17b] font-bold' : 'bg-slate-50 text-slate-700 hover:bg-slate-100 font-semibold'}`}
+                title={language === 'en' ? 'Compare Thassos ⟷ Crete' : 'Σύγκριση Θάσος ⟷ Κρήτη'}
+              >
+                <Columns2 className="w-4 h-4" />
+                <span className="hidden md:inline">
+                  {language === 'en' ? 'Compare' : 'Θάσος ⟷ Κρήτη'}
+                </span>
               </button>
             </div>
           </div>
@@ -239,7 +284,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ entries, language = 
               </button>
             </div>
           ) : (
-            filteredEntries.map((entry) => (
+            filteredEntries.map((entry, idx) => {
+              const nextEntry = filteredEntries[idx + 1];
+              return (
               <div key={entry.id} className="relative pl-6 md:pl-10 group">
                 {/* Χρονολογική Ένδειξη στα αριστερά */}
                 <div className="absolute -left-[9px] top-2 w-4 h-4 rounded-full bg-blue-600 ring-4 ring-white shadow-md group-hover:bg-amber-500 group-hover:scale-125 transition-all duration-300"></div>
@@ -317,8 +364,22 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ entries, language = 
                     </div>
                   )}
                 </div>
+
+                {/* Νήμα Αιτίας & Σχέσης (ClioVis Causal Link) */}
+                {nextEntry && (
+                  <div className="mt-4 ml-2 inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-50/90 border border-amber-200/90 text-xs text-amber-950 shadow-2xs">
+                    <GitBranch className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                    <span className="font-bold">
+                      {language === 'en' ? 'Causal Thread:' : 'Νήμα Αιτίας:'}
+                    </span>
+                    <span>
+                      {entry.year_numeric} → {nextEntry.year_numeric} ({nextEntry.period_tag})
+                    </span>
+                  </div>
+                )}
               </div>
-            ))
+              );
+            })
           )}
         </div>
       )}
@@ -349,6 +410,101 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ entries, language = 
               </button>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Προβολή: ΣΥΓΚΡΙΣΗ ΔΙΠΛΑ-ΔΙΠΛΑ (Θάσος ⟷ Κρήτη) */}
+      {viewMode === 'compare' && (
+        <div className="space-y-4">
+          <div className="p-4 rounded-2xl bg-[#0b1d3a] text-white border border-[#d4a853]/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <Columns2 className="w-4 h-4 text-[#e5c17b]" />
+              <span className="font-bold">
+                {language === 'en'
+                  ? 'Cross-Island Comparative View: Thassos ⟷ Crete'
+                  : 'Συγκριτική Προβολή Δίπλα-Δίπλα: Θάσος ⟷ Κρήτη'}
+              </span>
+            </div>
+            <span className="text-[#f8eed8]/85">
+              {language === 'en'
+                ? 'Parallel institutional, economic & maritime traces (19th century)'
+                : 'Παράλληλα θεσμικά, οικονομικά & ναυτικά τεκμήρια (19ος αιώνας)'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            {/* Αριστερή Στήλη: Θάσος */}
+            <div className="space-y-3 rounded-2xl border border-blue-200 bg-blue-50/40 p-4">
+              <div className="flex items-center justify-between border-b border-blue-200 pb-2">
+                <div className="flex items-center gap-2 text-blue-950 font-serif font-bold text-lg">
+                  <Anchor className="w-4 h-4 text-blue-700" />
+                  <span>{language === 'en' ? 'Thassos (Prinos High School)' : 'Θάσος (Γυμνάσιο Πρίνου)'}</span>
+                </div>
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                  {thasosCompareEntries.length}
+                </span>
+              </div>
+              {thasosCompareEntries.length === 0 ? (
+                <p className="text-xs text-slate-500 py-4 text-center">{t.noEntriesFound}</p>
+              ) : (
+                thasosCompareEntries.map(entry => (
+                  <div
+                    key={entry.id}
+                    onClick={() => setActiveModalEntry(entry)}
+                    className="bg-white rounded-xl border border-blue-200/80 p-4 shadow-sm hover:shadow-md hover:border-blue-400 transition cursor-pointer space-y-2"
+                  >
+                    <div className="flex items-center justify-between text-xs text-blue-900 font-bold">
+                      <span>{entry.date_display}</span>
+                      <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-800">{entry.period_tag}</span>
+                    </div>
+                    <h3 className="text-base font-serif font-bold text-slate-900">{entry.title}</h3>
+                    <p className="text-xs text-slate-600 line-clamp-3">{entry.historical_context}</p>
+                    {entry.partner_comment && (
+                      <div className="p-2.5 rounded-lg bg-indigo-50/80 border-l-2 border-indigo-600 text-[11px] text-indigo-950 italic">
+                        «{entry.partner_comment}»
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Δεξιά Στήλη: Κρήτη */}
+            <div className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50/40 p-4">
+              <div className="flex items-center justify-between border-b border-amber-200 pb-2">
+                <div className="flex items-center gap-2 text-amber-950 font-serif font-bold text-lg">
+                  <Compass className="w-4 h-4 text-amber-700" />
+                  <span>{language === 'en' ? 'Crete / Chania (3rd Lyceum)' : 'Κρήτη / Χανιά (3ο ΓΕΛ Χανίων)'}</span>
+                </div>
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                  {creteCompareEntries.length}
+                </span>
+              </div>
+              {creteCompareEntries.length === 0 ? (
+                <p className="text-xs text-slate-500 py-4 text-center">{t.noEntriesFound}</p>
+              ) : (
+                creteCompareEntries.map(entry => (
+                  <div
+                    key={entry.id}
+                    onClick={() => setActiveModalEntry(entry)}
+                    className="bg-white rounded-xl border border-amber-200/80 p-4 shadow-sm hover:shadow-md hover:border-amber-400 transition cursor-pointer space-y-2"
+                  >
+                    <div className="flex items-center justify-between text-xs text-amber-900 font-bold">
+                      <span>{entry.date_display}</span>
+                      <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-900">{entry.period_tag}</span>
+                    </div>
+                    <h3 className="text-base font-serif font-bold text-slate-900">{entry.title}</h3>
+                    <p className="text-xs text-slate-600 line-clamp-3">{entry.historical_context}</p>
+                    {entry.partner_comment && (
+                      <div className="p-2.5 rounded-lg bg-indigo-50/80 border-l-2 border-indigo-600 text-[11px] text-indigo-950 italic">
+                        «{entry.partner_comment}»
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
       )}
 
@@ -466,7 +622,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ entries, language = 
 
             {/* Συνεισφορά Συνεργαζόμενου Σχολείου */}
             {activeModalEntry.partner_comment && (
-              <div className="p-4 bg-indigo-50 rounded-xl border-l-4 border-indigo-600">
+              <div className="mb-6 p-4 bg-indigo-50 rounded-xl border-l-4 border-indigo-600">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-900 mb-1 flex items-center gap-1.5">
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>{t.partnerCounterpointLabel}</span>
@@ -476,6 +632,42 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ entries, language = 
                 </p>
               </div>
             )}
+
+            {/* Καρτέλα Έκθεσης & Βιβλιογραφικής Αναφοράς (Europeana Standard) */}
+            <div className="p-4 bg-[#f6efe2]/85 rounded-xl border border-[#d6c6ad] space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-950">
+                  {language === 'en'
+                    ? 'EXHIBITION CARD & BIBLIOGRAPHIC CITATION (EUROPEANA)'
+                    : 'ΚΑΡΤΕΛΑ ΕΚΘΕΣΗΣ & ΒΙΒΛΙΟΓΡΑΦΙΚΗ ΑΝΑΦΟΡΑ (EUROPEANA)'}
+                </span>
+                <div className="no-print flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCitation(activeModalEntry)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-[#cbb89b] text-[11px] font-bold text-slate-800 transition"
+                  >
+                    {copiedCitation ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-amber-700" />}
+                    <span>
+                      {copiedCitation
+                        ? (language === 'en' ? 'Copied!' : 'Αντιγράφηκε!')
+                        : (language === 'en' ? 'Copy Citation' : 'Αντιγραφή Αναφοράς')}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0b1d3a] hover:bg-[#14305c] text-white text-[11px] font-bold transition"
+                  >
+                    <Printer className="w-3 h-3 text-[#e5c17b]" />
+                    <span>{language === 'en' ? 'Print Card' : 'Εκτύπωση Καρτέλας'}</span>
+                  </button>
+                </div>
+              </div>
+              <p className="text-xs text-slate-700 leading-relaxed bg-white/80 p-2.5 rounded-lg border border-[#e5dac9] select-all">
+                {formatArchivalCitation(activeModalEntry, language)}
+              </p>
+            </div>
           </div>
         </div>
       )}

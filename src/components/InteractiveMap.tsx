@@ -4,6 +4,7 @@ import L from 'leaflet';
 import type { HistoricalEntry } from '../types/database.types';
 import type { Language } from '../data/translations';
 import { SmartVideoEmbed } from './SmartVideoEmbed';
+import { formatArchivalCitation } from '../utils/citationFormatter';
 import { 
   Compass, 
   X, 
@@ -13,7 +14,13 @@ import {
   MessageSquare, 
   Maximize2,
   ZoomIn,
-  BookOpen
+  BookOpen,
+  Navigation,
+  ChevronLeft,
+  ChevronRight,
+  Printer,
+  Copy,
+  Check
 } from 'lucide-react';
 
 // 18th-Century Cartographic Wax Seal Markers (Βουλοκέρια & Ναυτικά Σύμβολα 18ου αι.)
@@ -383,12 +390,16 @@ interface InteractiveMapProps {
   language?: Language;
 }
 
+const TOUR_HUB_ORDER = ['thasos', 'kavala', 'constantinople', 'chania', 'alexandria'] as const;
+
 export const InteractiveMap: React.FC<InteractiveMapProps> = ({ entries, language = 'el' }) => {
   const isEn = language === 'en';
   const hubs = getHistoricalHubs(isEn);
   const [activeHub, setActiveHub] = useState<HistoricalHub | null>(null);
   const [selectedEntry, setSelectedEntry] = useState<HistoricalEntry | null>(null);
   const [zoomImage, setZoomImage] = useState<{ url: string; title: string } | null>(null);
+  const [tourIndex, setTourIndex] = useState<number | null>(null);
+  const [copiedCitation, setCopiedCitation] = useState(false);
 
   // Εύρεση καταχωρίσεων για ένα hub (με fallback στα ιστορικά τεκμήρια του κόμβου)
   const getEntriesForHub = (hub: HistoricalHub): HistoricalEntry[] => {
@@ -416,6 +427,31 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({ entries, languag
     }
   };
 
+  const tourHubs = TOUR_HUB_ORDER.map(tag => hubs.find(h => h.tag === tag)).filter(
+    (h): h is HistoricalHub => Boolean(h)
+  );
+
+  const goToTourStop = (idx: number) => {
+    const safeIdx = ((idx % tourHubs.length) + tourHubs.length) % tourHubs.length;
+    setTourIndex(safeIdx);
+    const targetHub = tourHubs[safeIdx];
+    if (targetHub) {
+      handleHubClick(targetHub);
+    }
+  };
+
+  const handleCopyCitation = async () => {
+    if (!selectedEntry) return;
+    const citation = formatArchivalCitation(selectedEntry, language);
+    try {
+      await navigator.clipboard.writeText(citation);
+      setCopiedCitation(true);
+      window.setTimeout(() => setCopiedCitation(false), 2000);
+    } catch {
+      // Clipboard fallback ignored
+    }
+  };
+
   // Τεκμήρια του τρέχοντος ενεργού hub
   const currentHubEntries = activeHub ? getEntriesForHub(activeHub) : (selectedEntry ? [selectedEntry] : []);
 
@@ -439,6 +475,64 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({ entries, languag
                 ? 'Click on any landmark marker or select an entry: the map docks to the left and evidence details open on the right!' 
                 : 'Κάντε κλικ σε ένα σημείο του χάρτη ή επιλέξτε ένα τεκμήριο: ο χάρτης μαζεύεται αριστερά και το τεκμήριο ανοίγει στα δεξιά!')}
         </p>
+
+        {/* StoryMap Guided Maritime Tour Bar */}
+        <div className="mt-4 flex justify-center">
+          {tourIndex === null ? (
+            <button
+              type="button"
+              onClick={() => goToTourStop(0)}
+              className="no-print inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0b1d3a] hover:bg-[#14305c] text-[#f8eed8] border border-[#d4a853]/50 text-xs sm:text-sm font-bold shadow-md transition"
+            >
+              <Navigation className="w-4 h-4 text-[#e5c17b]" />
+              <span>
+                {isEn
+                  ? 'Start Guided Maritime StoryMap (5 Stops)'
+                  : 'Ξεκίνα τη Θαλάσσια Ξενάγηση (5 Σταθμοί)'}
+              </span>
+            </button>
+          ) : (
+            <div className="no-print inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 py-2.5 rounded-2xl bg-[#0b1d3a] text-white border border-[#d4a853]/60 shadow-lg text-xs">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#d4a853] text-[#08162c] font-extrabold">
+                {isEn ? `Stop ${tourIndex + 1}/${tourHubs.length}` : `Σταθμός ${tourIndex + 1}/${tourHubs.length}`}
+              </span>
+              <span className="font-serif font-bold text-sm text-[#f8eed8]">
+                {tourHubs[tourIndex]?.name}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => goToTourStop(tourIndex - 1)}
+                  className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold flex items-center gap-1 transition"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>{isEn ? 'Prev' : 'Προηγ.'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => goToTourStop(tourIndex + 1)}
+                  className="px-2.5 py-1 rounded-lg bg-[#d4a853] hover:bg-[#e5c17b] text-[#08162c] font-bold flex items-center gap-1 transition"
+                >
+                  <span>{isEn ? 'Next' : 'Επόμενος'}</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTourIndex(null);
+                    setSelectedEntry(null);
+                    setActiveHub(null);
+                  }}
+                  className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition"
+                  aria-label={isEn ? 'Exit tour' : 'Τέλος ξενάγησης'}
+                  title={isEn ? 'Exit tour' : 'Τέλος ξενάγησης'}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* ΔΙΑΤΑΞΗ SIDE-BY-SIDE (ΔΙΠΛΑ-ΔΙΠΛΑ):
@@ -731,6 +825,42 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({ entries, languag
                   </p>
                 </div>
               )}
+
+              {/* Καρτέλα Έκθεσης & Βιβλιογραφικής Αναφοράς (Europeana Standard) */}
+              <div className="p-4 bg-[#f6efe2]/85 rounded-xl border border-[#d6c6ad] space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-950">
+                    {isEn
+                      ? 'EXHIBITION CARD & BIBLIOGRAPHIC CITATION (EUROPEANA)'
+                      : 'ΚΑΡΤΕΛΑ ΕΚΘΕΣΗΣ & ΒΙΒΛΙΟΓΡΑΦΙΚΗ ΑΝΑΦΟΡΑ (EUROPEANA)'}
+                  </span>
+                  <div className="no-print flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCopyCitation}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-[#cbb89b] text-[11px] font-bold text-slate-800 transition"
+                    >
+                      {copiedCitation ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-amber-700" />}
+                      <span>
+                        {copiedCitation
+                          ? (isEn ? 'Copied!' : 'Αντιγράφηκε!')
+                          : (isEn ? 'Copy Citation' : 'Αντιγραφή Αναφοράς')}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0b1d3a] hover:bg-[#14305c] text-white text-[11px] font-bold transition"
+                    >
+                      <Printer className="w-3 h-3 text-[#e5c17b]" />
+                      <span>{isEn ? 'Print Card' : 'Εκτύπωση Καρτέλας'}</span>
+                    </button>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-700 leading-relaxed bg-white/80 p-2.5 rounded-lg border border-[#e5dac9] select-all">
+                  {formatArchivalCitation(selectedEntry, language)}
+                </p>
+              </div>
             </div>
           </div>
         )}
